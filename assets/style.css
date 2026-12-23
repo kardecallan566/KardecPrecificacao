@@ -419,3 +419,6 @@ html[data-design="nature"] .product-price a{background:#688b55}
 .how-grid h3{font-size:21px;letter-spacing:-.04em;margin:0 0 10px;color:#252d24}
 .how-grid p{max-width:260px;font-size:13px;line-height:1.75;color:#73796e;margin:0}
 @media(max-width:700px){.how-section{padding-top:52px;padding-bottom:55px}.how-grid{grid-template-columns:1fr}.how-grid article{min-height:175px;padding:23px}.how-icon{margin-bottom:17px}}
+
+.skip-link{position:absolute;left:-9999px}.skip-link:focus{left:12px;top:12px;z-index:99;background:#fff;color:#111;padding:10px 14px;border-radius:6px}
+:focus-visible{outline:3px solid #e99a6b;outline-offset:2px}

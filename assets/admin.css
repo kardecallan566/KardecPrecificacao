@@ -32,3 +32,14 @@
 .preview-cartoon{background:radial-gradient(circle,#f8c3a0,#fb856d)}.preview-cartoon i{border-radius:18px 18px 12px 12px}.preview-tech{background:linear-gradient(135deg,#071b2a,#087d87);background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:16px 16px}.preview-tech i{border-radius:5px;background:linear-gradient(130deg,#c6fff3,#16b8b5)}.preview-space{background:radial-gradient(circle at 70% 20%,#6e52a9,#10152f 65%);}.preview-space:after{content:"✦ · ✧ · ✦";position:absolute;top:12px;left:15px;color:#e3d5ff;font-size:13px}.preview-space i{background:linear-gradient(130deg,#e8dcff,#9b81e8)}
 .season-preview{border-radius:12px;min-height:95px;margin-top:18px;padding:20px;display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#f4eee5,#fff9f1);color:#3a3344}.season-preview>span{font-size:35px}.season-preview strong{font-size:15px}.season-preview small{margin-left:auto;color:#8a8492;font-size:11px}.season-halloween{background:linear-gradient(120deg,#2a1838,#f08a36);color:white}.season-christmas{background:linear-gradient(120deg,#164735,#b8e5cf);color:white}.season-valentine{background:linear-gradient(120deg,#7e284d,#f5b7ce);color:white}.season-easter{background:linear-gradient(120deg,#7861a8,#e9c9ed);color:white}.season-june{background:linear-gradient(120deg,#a65728,#f5d47c);color:#38251a}
 @media(max-width:900px){.appearance-designs{grid-template-columns:1fr}.appearance-option small{min-height:0}.appearance-preview{height:115px}}
+
+/* admin mobile bottom nav */
+@media(max-width:820px){
+ body{flex-direction:column}
+ .sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;z-index:50;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0003}
+ .sidebar .logo,.side-sub,.side-bottom{display:none}
+ .sidebar nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:2px}
+ .nav{flex:0 0 auto;font-size:11px;text-align:center;padding:10px 12px;white-space:nowrap}
+ .workspace{padding:24px 4% 96px}
+}
+.skip-link{position:absolute;left:-9999px}.skip-link:focus{left:12px;top:12px;z-index:99;background:#fff;color:#111;padding:10px 14px;border-radius:6px}

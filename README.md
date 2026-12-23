@@ -13,9 +13,13 @@ Um link do MakerWorld **não concede licença comercial**. O importador tenta co
 ## Plano de evolução\n\nConsulte [`ROADMAP_DESIGN_E_COMERCIAL.md`](./ROADMAP_DESIGN_E_COMERCIAL.md) para o planejamento vivo de design, loja, produtos, blog, mascote, campanhas, painel e qualidade.\n\n## Testes sem dependências
 
 ```bash
-pnpm test
-pnpm run build
+npm ci
+npm run check
+npm test
+npm run build
 ```
+
+O gerenciador padrão do projeto é o **npm** (Node 22+), com `package-lock.json` versionado para instalação reproduzível.
 
 ## Arquitetura de hospedagem (decisão)
 
@@ -25,9 +29,11 @@ Se no futuro o frontend for hospedado no GitHub Pages, será obrigatório manter
 
 ## Cloudflare Pages
 
-1. Conecte `kardecallan566/KardecPrecificacao` via integração Git (não use Direct Upload para Pages Functions). Configure `pnpm run build` como comando e `dist` como diretório. O projeto usa pnpm no build; o Cloudflare detectará pnpm pelo lockfile quando ele estiver versionado (ou poderá executar pnpm via configuração de build).
+Produção atual: https://kardlgeek.pages.dev — o repositório GitHub está vinculado ao Cloudflare Pages; merge na `main` publica em produção e branch gera preview. Configure `SITE_URL=https://kardlgeek.pages.dev` nas variáveis do Pages para canonical/OG/sitemap.
+
+1. Conecte `kardecallan566/KardecPrecificacao` via integração Git (não use Direct Upload para Pages Functions). Configure `npm run build` como comando e `dist` como diretório. O projeto usa npm, com `package-lock.json` versionado.
 2. Crie o D1 `zynutz-3d-db` e o bucket R2 `zynutz-3d-media`. No painel Pages > Settings > Bindings, associe `DB` (D1) e `MEDIA` (R2). O exemplo `wrangler.toml.example` contém a estrutura caso prefira Wrangler. Não salve o ID real diretamente em arquivo público se não quiser expô-lo.
-3. Instale Wrangler localmente (`npm install`) e execute `npx wrangler d1 migrations apply zynutz-3d-db --remote` usando sua configuração `wrangler.toml` já preenchida. **Aplique todas as migrations 0001 a 0005**, para criar estoque, histórico de orçamentos e vendas. Para criar o banco local, use `--local`.
+3. Instale Wrangler localmente (`npm install`) e execute `npx wrangler d1 migrations apply zynutz-3d-db --remote` usando sua configuração `wrangler.toml` já preenchida. **Aplique todas as migrations 0001 a 0008**, para criar estoque, histórico de orçamentos e vendas, clientes/tarefas, catálogo unificado próprio/afiliado (`0006`) e as regras de publicação por tipo de produto (`0007`). Sem a `0006`/`0007`, cadastrar ou editar produto falha porque o código já grava os campos de afiliado. Para criar o banco local, use `--local`.
 4. Crie um aplicativo **Cloudflare Access** (self-hosted) com política restrita ao seu e-mail para `/admin/*` e `/api/admin/*` (ambos são obrigatórios; não proteja apenas a API ou apenas a página). A regra deve exigir login, sem política Allow pública/Everyone. Proteja também o domínio de Preview se ele estiver habilitado. O JavaScript do painel bloqueia a interface até `/api/admin/me` validar a sessão, mas a barreira real é o Access + validação server-side. No Pages > Variables and Secrets, configure `CF_ACCESS_TEAM_DOMAIN` (ex.: `minha-equipe.cloudflareaccess.com`), `CF_ACCESS_AUD` (AUD do app Access) e `ADMIN_EMAIL`.
 5. Publique; depois acesse `/admin/` para configurar a marca, redes sociais, custos e cadastrar produtos. Imagens e vídeos são armazenados no R2 privado e disponibilizados por `/media/` somente via chave aleatória. Vídeos limitados a 20 MB nesta versão.
 6. Verifique a autorização comercial, o custo da vela LED, o consumo real no Bambu Studio, fotografias próprias e o link específico da Shopee antes de publicar o produto em destaque.
@@ -91,7 +97,7 @@ O importador lê ID e título pelo link e tenta consultar os metadados de peso e
 
 Consulte [SECURITY_REVIEW.md](SECURITY_REVIEW.md) para a auditoria de endpoints, JWT Cloudflare Access, formulários, uploads R2 e integridade do D1. Os testes automatizados incluem casos de CSRF, JWT adulterado, payload excessivo, concorrência, imagens inválidas e constraints da base.
 
-**Obrigatório antes da publicação:** aplicar `migrations/0003_security.sql`, `migrations/0004_customers_tasks.sql` e `migrations/0005_kardlottgeek_brand.sql` depois das anteriores, fazer backup do D1, restringir com Access `/admin/*` e `/api/admin/*` em produção e preview, manter `LOCAL_DEV` desligado, configurar limites de requisições no WAF e usar secrets no Pages. Todos os POST/PUT/DELETE do painel exigem `X-Zynutz-Admin: 1`, `Origin` coerente quando presente e tipos de conteúdo adequados.
+**Obrigatório antes da publicação:** aplicar todas as migrations em ordem, incluindo `migrations/0003_security.sql`, `migrations/0004_customers_tasks.sql`, `migrations/0005_kardlottgeek_brand.sql`, `migrations/0006_unified_product_catalog.sql` e `migrations/0007_affiliate_publication_rules.sql` (esta separa os triggers de publicação: produto próprio exige preço, foto e licença; afiliado exige foto, URL de compra e aviso de afiliado, sem preço/licença próprios) e `migrations/0008_marketplace_import.sql` (origem externa/SKU para importar sem duplicar), fazer backup do D1, restringir com Access `/admin/*` e `/api/admin/*` em produção e preview, manter `LOCAL_DEV` desligado, configurar limites de requisições no WAF e usar secrets no Pages. Todos os POST/PUT/DELETE do painel exigem `X-Zynutz-Admin: 1`, `Origin` coerente quando presente e tipos de conteúdo adequados.
 
 O arquivo `_headers` só protege arquivos estáticos no Pages; as páginas HTML dinâmicas agora recebem CSP, X-Frame-Options e demais cabeçalhos diretamente da Function. **Mídias carregadas em R2 são acessíveis a quem possuir o link aleatório**, incluindo fotos de produtos ainda em rascunho; não envie dados pessoais ou fotografias confidenciais.
 
@@ -99,3 +105,7 @@ O arquivo `_headers` só protege arquivos estáticos no Pages; as páginas HTML 
 ## Próxima evolução: Commerce + Analytics
 
 O planejamento da evolução da página de produto, dashboard avançado, heatmap, analytics com privacidade, segurança e integração logística está em [ROADMAP_COMMERCE_ANALYTICS.md](ROADMAP_COMMERCE_ANALYTICS.md). A hospedagem Cloudflare Pages segue como arquitetura funcional; GitHub Pages não executa Functions/D1/R2 e exigiria backend separado.
+
+## Importação Mercado Livre / Shopee
+
+No painel, **Importar produtos** aceita CSV exportado dos Seller Centers (salve a planilha como CSV) ou lista de links de anúncios. Colunas reconhecidas: `nome`, `preco`, `estoque`, `sku`, `id`, `url`, `imagem`, `descricao`, `categoria` (separador `;` ou `,`). A prévia mostra criar/atualizar/erro antes de gravar; tudo entra como **rascunho** para revisão de foto, preço e licença. Reimportar atualiza preço/estoque pela chave fonte+ID externo, sem duplicar. Não há scraping: sincronização automática via API oficial do Mercado Livre (OAuth do vendedor) é a próxima fase; a API da Shopee depende de elegibilidade (CNPJ/MEI e pedido recente) e teste de whitelist de IP.

@@ -43,3 +43,39 @@
  .workspace{padding:24px 4% 96px}
 }
 .skip-link{position:absolute;left:-9999px}.skip-link:focus{left:12px;top:12px;z-index:99;background:#fff;color:#111;padding:10px 14px;border-radius:6px}
+
+/* KLG 2027 — admin no mesmo design system dark geek premium */
+:root{background:#0b0e14;color:#f2f5ee}
+body{background:#0b0e14}
+.sidebar{background:#10141f;border-right:1px solid #1d2639;color:#f2f5ee}
+.logo span{color:#b8e64b}.side-sub{color:#77839b}
+.nav{color:#a7b0c2;border-radius:12px}
+.nav.active,.nav:hover{color:#16210a;background:#b8e64b}
+.side-bottom p{color:#77839b}
+.eyebrow{color:#b8e64b}.top-actions,.muted{color:#a7b0c2}
+.btn{background:#1b2336;color:#f2f5ee;border-color:#26304a;border-radius:12px}
+.btn.outline{background:transparent;color:#f2f5ee;border-color:#26304a}
+.btn.orange{background:#b8e64b;color:#16210a}
+.btn.danger{background:rgba(240,91,131,.14);color:#ffb3c6}
+.stat,.panel{background:#151b29;border-color:#1d2639;border-radius:18px}
+.stat span{color:#77839b}
+.warn{background:rgba(255,180,84,.1);border-color:#ffb454;color:#ffd9a3}
+.success{background:rgba(53,201,176,.12);border-color:#35c9b0;color:#a9ecdf}
+.field label,.field>span{color:#a7b0c2}
+.field input,.field select,.field textarea{background:#10141f;border-color:#26304a;color:#f2f5ee;border-radius:12px}
+th{background:#10141f;color:#77839b}td,th{border-color:#1d2639}
+td small{color:#77839b}
+.tag{background:#1b2336;color:#a7b0c2}
+.tag.draft{background:rgba(255,180,84,.14);color:#ffd9a3}
+.tag.published{background:rgba(53,201,176,.14);color:#a9ecdf}
+.tag.pending{background:rgba(240,91,131,.14);color:#ffb3c6}
+.feature-row{border-color:#1d2639}.value{color:#b8e64b}
+.result{background:#10141f;border-color:#26304a;border-radius:16px}
+.result.highlight{background:rgba(184,230,75,.08);border-color:rgba(184,230,75,.4)}
+.result.highlight strong{color:#b8e64b}
+.notification{background:#35c9b0;color:#06231d;border-radius:14px}
+.notification.error{background:#f05b83;color:#2b0a14}
+.makerworld-panel{background:linear-gradient(145deg,#151b29,#10141f);border-color:#26304a}
+.makerworld-result{background:#10141f;border-color:#26304a}
+.breakdown>div{background:#10141f;color:#a7b0c2}.breakdown b{color:#b8e64b}
+.assistant-chat{border-color:#26304a}.chat-message.user{background:rgba(184,230,75,.14)}.chat-message.bot{background:#1b2336}

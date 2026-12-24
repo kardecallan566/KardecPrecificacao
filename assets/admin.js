@@ -126,7 +126,7 @@ $('#view').addEventListener('click',async e=>{
    const found=await api('import-url','POST',{url});
    const preview=await api('import','POST',{source:found.source,items:[found.item],mode:'preview',kind,publish});
    state.importDraft={source:found.source,items:[found.item],preview,kind,publish};
-   render();notice('Produto encontrado: confira a prévia abaixo e confirme.');
+   render();notice(found.missing?.length?`Produto encontrado, mas sem ${found.missing.join(', ')} na página — complete na prévia abaixo.`:'Produto encontrado completo: confira a prévia abaixo e confirme.');
   }catch(err){
    state.importManual={url,kind,publish};
    render();

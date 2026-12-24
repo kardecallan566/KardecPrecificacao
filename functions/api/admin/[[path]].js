@@ -4,6 +4,7 @@ import {calculateQuote,DEFAULT_COSTS,licenseAllowed} from '../../../server/prici
 import {lookupModel} from '../../../server/makerworld.js';
 import {normalizeSale} from '../../../server/sales.js';
 import {normalizeImportBatch} from '../../../server/importer.js';
+import {fetchProductPage} from '../../../server/product-page.js';
 const number=(v,name,min=0,max=1e7)=>{const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Object.assign(new Error(`${name} inválido`),{status:400});return n};
 const cents=(v,name)=>Math.round(number(v,name)*100);
 const isUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'}catch{return false}};
@@ -90,6 +91,11 @@ export async function onRequest(context){
    if(path[1]&&method==='DELETE'){const r=await db.prepare("UPDATE products SET status='archived',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(path[1]).run();return r.meta.changes?json({ok:true}):json({error:'Produto não encontrado'},404);}
   }
 
+  if(path[0]==='import-url'&&method==='POST'){
+   const b=await bodyJson(request);
+   const result=await fetchProductPage(b.url);
+   return json({ok:true,...result});
+  }
   if(path[0]==='import'&&method==='POST'){
    const b=await bodyJson(request,524288);
    const {source,items,errors}=normalizeImportBatch(b);

@@ -8,3 +8,20 @@ test('percentuais inválidos e dados fictícios falham',()=>{assert.throws(()=>c
 test('MakerWorld precisa de autorização comercial documentada',()=>{const u='https://makerworld.com/en/models/1833809';assert.equal(licenseAllowed('pending','',u),false);assert.equal(licenseAllowed('own_design','',u),false);assert.equal(licenseAllowed('approved','comprovante.pdf',u),true);assert.equal(licenseAllowed('own_design','', ''),true);});
 
 test('calcula preços separados para Shopee e Mercado Livre',()=>{const q=calculateQuote({grams:100,hours:3,units:1},{shopeePercent:20,shopeeFixed:4.5,shopeeFreeShipping:2,mercadoLivrePercent:16,mercadoLivreFixed:6,mercadoLivreShipping:8,targetMarginPercent:25});assert.ok(q.platforms.shopee.suggested>q.costs.production);assert.ok(q.platforms.mercadoLivre.suggested>q.platforms.shopee.suggested);assert.equal(q.platforms.shopee.fees,Math.round((q.platforms.shopee.suggested*.2+6.5)*100)/100);assert.equal(q.platforms.mercadoLivre.fees,Math.round((q.platforms.mercadoLivre.suggested*.16+14)*100)/100);});
+
+test('tarifa fixa Shopee configurável: faixa principal e modo manual',()=>{
+ const tiered=calculateQuote({grams:100,hours:3},{shopeeFixed:7});
+ assert.equal(tiered.platforms.shopee.fixed,7);
+ const manual=calculateQuote({grams:100,hours:3},{shopeeUseTieredFixed:0,shopeeFixed:10,shopeeFreeShipping:2});
+ assert.equal(manual.platforms.shopee.fixed,10);
+ assert.equal(manual.platforms.shopee.fees,Math.round((manual.platforms.shopee.suggested*.2+12)*100)/100);
+ assert.throws(()=>calculateQuote({grams:100,hours:3},{shopeeUseTieredFixed:2}),/shopeeUseTieredFixed/);
+});
+
+test('break-even Shopee resolve a faixa da tarifa fixa',()=>{
+ const q=calculateQuote({grams:500,hours:10});
+ assert.equal(q.platforms.shopee.breakEven,106.42);
+ const atBreakEven=calculateQuote({grams:500,hours:10,salePrice:q.platforms.shopee.breakEven});
+ assert.equal(atBreakEven.platforms.shopee.fixed,20);
+ assert.ok(Math.abs(atBreakEven.platforms.shopee.contribution)<=0.01);
+});

@@ -1,2 +1,29 @@
-import {esc,htmlResponse} from '../../server/http.js';import {shell,bodyText} from '../../server/render.js';
-export async function onRequestGet({env,params,request}){if(!env.DB)return new Response('Blog em configuração',{status:503});const p=await env.DB.prepare("SELECT * FROM posts WHERE slug=? AND status='published'").bind(params.slug).first();if(!p)return new Response('Artigo não encontrado',{status:404});const url=new URL(request.url);const body=`<article class="blog-article"><a href="/blog/">← Voltar para todos os artigos</a><p class="eyebrow">CADERNO KLG · IMPRESSÃO 3D</p><h1>${esc(p.title)}</h1><p class="muted">${esc(p.published_at?.slice(0,10)||'')}</p>${p.cover_url?`<img class="blog-cover" src="${esc(p.cover_url)}" alt="">`:''}${bodyText(p.body)}</article>`;return htmlResponse(shell({title:p.title,description:p.excerpt,body,canonical:`${url.origin}/blog/${p.slug}`,image:p.cover_url,bodyClass:'blog-body',extraCss:['/assets/blog.css']}));}
+import {esc,arr,htmlResponse} from '../../server/http.js';
+import {shell,bodyText,formatDateBR} from '../../server/render.js';
+import {siteOrigin,absoluteUrl,breadcrumbJsonLd} from '../../server/seo.js';
+
+export async function onRequestGet({env,params,request}){
+ if(!env.DB)return new Response('Blog em configuração',{status:503});
+ try{
+  const p=await env.DB.prepare("SELECT * FROM posts WHERE slug=? AND status='published'").bind(params.slug).first();
+  if(!p)return new Response('Artigo não encontrado',{status:404});
+  const origin=siteOrigin(env,request);
+  const canonical=`${origin}/blog/${p.slug}`;
+  const tags=arr(p.tags_json);
+  const related=await env.DB.prepare("SELECT slug,title,excerpt,cover_url,published_at FROM posts WHERE status='published' AND id<>? ORDER BY published_at DESC LIMIT 3").bind(p.id).all();
+  const relatedHtml=(related.results||[]).length?`<section class="blog-related"><h2>Continue explorando</h2><div class="blog-index-grid">${related.results.map(r=>`<article class="editorial-card"><a href="/blog/${encodeURIComponent(r.slug)}"><div class="editorial-image">${r.cover_url?`<img loading="lazy" src="${esc(r.cover_url)}" alt="${esc(r.title)}">`:'<span>✳</span>'}</div><div class="editorial-meta">${esc(formatDateBR(r.published_at))}</div><h3>${esc(r.title)}</h3><p>${esc(r.excerpt)}</p><span>LER ARTIGO ↗</span></a></article>`).join('')}</div></section>`:'';
+  const body=`<article class="blog-article"><nav aria-label="Trilha de navegação"><a href="/">Loja</a> › <a href="/blog/">Blog</a> › <span aria-current="page">${esc(p.title)}</span></nav><p class="eyebrow">CADERNO KLG · IMPRESSÃO 3D</p><h1>${esc(p.title)}</h1><p class="muted">Por Kardlottgeek${p.published_at?` · <time datetime="${esc(p.published_at)}">${esc(formatDateBR(p.published_at))}</time>`:''}${tags.length?` · ${tags.map(esc).join(' · ')}`:''}</p>${p.cover_url?`<img class="blog-cover" src="${esc(p.cover_url)}" alt="${esc(p.title)}">`:''}${bodyText(p.body)}<aside class="blog-cta"><h2>Gostou da ideia?</h2><p>Veja as peças da Kardlottgeek ou fale com a gente sobre um projeto personalizado.</p><a href="/#catalogo">Explorar o catálogo ↗</a></aside></article>${relatedHtml}`;
+  return htmlResponse(shell({
+   title:p.title,
+   description:p.excerpt||'Artigo sobre impressão 3D da Kardlottgeek.',
+   body,canonical,image:p.cover_url,imageAlt:p.title,bodyClass:'blog-body',extraCss:['/assets/blog.css'],
+   type:'article',publishedAt:p.published_at||'',modifiedAt:p.updated_at||'',tags,
+   jsonLd:[
+    {'@context':'https://schema.org','@type':'BlogPosting',headline:p.title,description:p.excerpt||'',image:p.cover_url?absoluteUrl(origin,p.cover_url):undefined,datePublished:p.published_at||undefined,dateModified:p.updated_at||p.published_at||undefined,author:{'@type':'Organization',name:'Kardlottgeek'},publisher:{'@type':'Organization',name:'Kardlottgeek'},mainEntityOfPage:canonical,keywords:tags.join(', ')},
+    breadcrumbJsonLd(origin,[{name:'Loja',path:'/'},{name:'Blog',path:'/blog/'},{name:p.title,path:'/blog/'+p.slug}]),
+   ],
+  }));
+ }catch{
+  return new Response('Artigo temporariamente indisponível',{status:503});
+ }
+}

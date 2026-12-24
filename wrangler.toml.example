@@ -1,5 +1,5 @@
 # Copie para wrangler.toml depois de criar D1/R2 no seu Cloudflare.
-name = "zynutz-3d"
+name = "kardlgeek"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-10-01"
 
@@ -11,6 +11,10 @@ database_id = "COLE-SEU-DATABASE-ID"
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "zynutz-3d-media"
+
+# Produção atual: https://kardlgeek.pages.dev (GitHub -> Cloudflare Pages)
+[vars]
+SITE_URL = "https://kardlgeek.pages.dev"
 
 # Secrets via Cloudflare Pages > Settings > Variables and Secrets:
 # CF_ACCESS_TEAM_DOMAIN = "seu-time.cloudflareaccess.com"

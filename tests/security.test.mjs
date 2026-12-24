@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {onRequest as admin} from '../functions/api/admin/[[path]].js';
 import {onRequestGet as publicProducts} from '../functions/api/products.js';
@@ -17,7 +17,10 @@ function req(path,method='POST',headers={},data={}){
 }
 async function call(request,env=localEnv){return admin({request,env});}
 function database(){
- const db=new DatabaseSync(':memory:');for(const f of ['0001_init.sql','0002_sales_quotes.sql','0003_security.sql'])db.exec(readFileSync('migrations/'+f,'utf8'));
+ const db=new DatabaseSync(':memory:');
+ // Aplica todas as migrations em ordem, como o Wrangler faz no D1, para o
+ // schema de teste nunca ficar atrás do código (foi o que quebrou na 0006).
+ for(const f of readdirSync('migrations').filter(f=>f.endsWith('.sql')).sort())db.exec(readFileSync('migrations/'+f,'utf8'));
  const stmt=(sql,bind=[])=>({bind:(...vals)=>stmt(sql,vals),first:async()=>db.prepare(sql).get(...bind)||null,all:async()=>({results:db.prepare(sql).all(...bind)}),run:async()=>({meta:{changes:db.prepare(sql).run(...bind).changes}})});
  return {db,api:{prepare:s=>stmt(s),batch:async ss=>{db.exec('BEGIN');try{let out=[];for(const s of ss)out.push(await s.run());db.exec('COMMIT');return out}catch(e){db.exec('ROLLBACK');throw e}}}};
 }
@@ -54,6 +57,16 @@ test('D1: bloqueia produto irregular, total de venda adulterado e estoque negati
   assert.throws(()=>db.prepare("UPDATE products SET stock=-1 WHERE id='p1'").run(),/constraint failed/i);
   assert.equal(db.prepare("SELECT count(*) as n FROM sales").get().n,0);
   assert.equal(db.prepare("SELECT stock FROM products WHERE id='p1'").get().stock,3);
+ }finally{db.close()}
+});
+
+test('D1: afiliado publicado exige link e aviso, mas não preço nem licença',()=>{
+ const {db}=database();try{
+  const image=JSON.stringify(['/media/products/12345678-1234-1234-1234-123456789abc.png']);
+  db.prepare("INSERT INTO products(id,slug,name,status,price_cents,license_status,images_json,product_kind,purchase_url,affiliate_disclosure) VALUES('a1','afiliado','Afiliado','published',0,'pending',?,'affiliate','https://example.org/comprar','Link de afiliado')").run(image);
+  assert.equal(db.prepare("SELECT product_kind FROM products WHERE id='a1'").get().product_kind,'affiliate');
+  assert.throws(()=>db.prepare("INSERT INTO products(id,slug,name,status,price_cents,license_status,images_json,product_kind) VALUES('a2','sem-link','Sem link','published',0,'pending',?,'affiliate')").run(image),/invalid_published_product/);
+  assert.throws(()=>db.prepare("UPDATE products SET purchase_url='' WHERE id='a1'").run(),/invalid_published_product/);
  }finally{db.close()}
 });
 
@@ -126,7 +139,7 @@ test('concorrência: edição e ajuste de estoque recusam escrita com saldo desa
   let intervene=true;
   const stale={...api,prepare(sql){
    const prepared=api.prepare(sql);
-   if(intervene&&/^SELECT (id,stock|stock) FROM products WHERE id=\?/.test(sql)){
+   if(intervene&&/^SELECT [^;]*\bstock\b[^;]* FROM products WHERE id=\?/.test(sql)){
     return {...prepared,bind(...values){const bound=prepared.bind(...values);return {...bound,first:async()=>{
      const row=await bound.first();if(intervene){intervene=false;if(row.stock===5){db.prepare("UPDATE products SET stock=4 WHERE id='p1'").run();db.prepare("INSERT INTO inventory_log(id,product_id,delta,reason) VALUES('external','p1',-1,'Venda simultânea')").run()}else{db.prepare("UPDATE products SET stock=3 WHERE id='p1'").run();db.prepare("INSERT INTO inventory_log(id,product_id,delta,reason) VALUES('external2','p1',-1,'Venda simultânea 2')").run()}}return row;
     }}}};

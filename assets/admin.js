@@ -88,13 +88,19 @@ function importItemsFromText(text){
 }
 function importView(){
  const draft=state.importDraft;
- const preview=draft?.preview?`<div class="panel"><div class="panel-header"><h2>Prévia da importação</h2><span class="tag">${draft.preview.summary.create} novos · ${draft.preview.summary.update} atualizações · ${draft.preview.summary.errors} erros</span></div><div class="table-scroll"><table><thead><tr><th>Ação</th><th>Produto</th><th>ID externo</th><th>SKU</th><th>Preço</th><th>Estoque</th><th>Foto</th><th>Vai ao ar?</th></tr></thead><tbody>${draft.preview.items.map(i=>`<tr><td><span class="tag ${i.action==='create'?'published':'draft'}">${i.action==='create'?'Criar':'Atualizar'}</span></td><td>${esc(i.name)}</td><td>${esc(i.externalId||'—')}</td><td>${esc(i.sku||'—')}</td><td>${brl(i.price)}</td><td>${i.stock}</td><td>${i.image?`<img src="${esc(safe(i.image))}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">`:'sem foto'}</td><td>${i.willPublish?'<span class="tag published">Publicado</span>':'<span class="tag draft">Rascunho</span>'}</td></tr>`).join('')}</tbody></table></div>${draft.preview.errors.length?`<p class="warn">${draft.preview.errors.map(e=>`Linha ${e.index+2}: ${esc(e.error)}`).join('<br>')}</p>`:''}<div class="form-actions"><button class="btn orange" id="importCommit">Confirmar importação</button></div></div>`:'';
+ const preview=draft?.preview?`<div class="panel"><div class="panel-header"><h2>Prévia da importação</h2><span class="tag">${draft.preview.summary.create} novos · ${draft.preview.summary.update} atualizações · ${draft.preview.summary.errors} erros</span></div><div class="table-scroll"><table><thead><tr><th>Ação</th><th>Produto</th><th>ID externo</th><th>SKU</th><th>Preço</th><th>Estoque</th><th>Foto</th><th>Vai ao ar?</th></tr></thead><tbody>${draft.preview.items.map(i=>`<tr><td><span class="tag ${i.action==='create'?'published':'draft'}">${i.action==='create'?'Criar':'Atualizar'}</span></td><td>${esc(i.name)}</td><td>${esc(i.externalId||'—')}</td><td>${esc(i.sku||'—')}</td><td><input class="import-price" data-index="${draft.preview.items.indexOf(i)}" type="number" min="0" step="0.01" value="${i.price||''}" placeholder="0,00" style="width:110px"></td><td>${i.stock}</td><td>${i.image?`<img src="${esc(safe(i.image))}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">`:'sem foto'}</td><td>${i.willPublish?'<span class="tag published">Publicado</span>':'<span class="tag draft">Rascunho</span>'}</td></tr>`).join('')}</tbody></table></div>${draft.preview.errors.length?`<p class="warn">${draft.preview.errors.map(e=>`Linha ${e.index+2}: ${esc(e.error)}`).join('<br>')}</p>`:''}<div class="form-actions"><button class="btn orange" id="importCommit">Confirmar importação</button></div></div>`:'';
  return `<div class="panel"><div class="panel-header"><div><span class="eyebrow">COLAR LINK · MERCADO LIVRE · SHOPEE</span><h2>Importar produto pelo link</h2></div></div>
  <p class="muted">Cole o link do anúncio: o site lê título, foto, preço e descrição da página pública, mostra na vitrine e o botão de compra leva o cliente de volta pra página do produto no marketplace.</p>
  <div class="grid"><div class="field span2"><label for="importUrl">Link do produto</label><input id="importUrl" type="url" placeholder="https://produto.mercadolivre.com.br/MLB-... ou https://shopee.com.br/..."></div>
  <div class="field"><label for="importUrlKind">Tipo</label><select id="importUrlKind"><option value="affiliate">Afiliado / recomendação</option><option value="own">Produto meu</option></select></div>
  <div class="field"><label><input type="checkbox" id="importUrlPublish" checked> Publicar direto no site</label></div></div>
  <div class="form-actions"><button class="btn orange" id="importUrlGo">Buscar e importar</button></div></div>
+ ${state.importManual?`<div class="panel"><div class="panel-header"><div><span class="eyebrow">LEITURA BLOQUEADA · PREENCHER NA MÃO</span><h2>Completar produto do link</h2></div></div>
+ <p class="muted">Link guardado: ${esc(state.importManual.url)}<br>Abra o anúncio, copie nome e preço, e cole o endereço da foto (botão direito na imagem → copiar endereço da imagem). O botão de compra leva pra esse link.</p>
+ <div class="grid"><div class="field span2"><label for="manualName">Nome do produto</label><input id="manualName" placeholder="Ex.: Miniatura dragão impressa em 3D"></div>
+ <div class="field"><label for="manualPrice">Preço (R$)</label><input id="manualPrice" type="number" min="0" step="0.01" placeholder="49,90"></div>
+ <div class="field span2"><label for="manualImage">URL da foto</label><input id="manualImage" type="url" placeholder="https://..."></div></div>
+ <div class="form-actions"><button class="btn orange" id="importManualGo">Ver prévia e importar</button></div></div>`:''}
  <div class="panel"><div class="panel-header"><div><span class="eyebrow">PLANILHA · CSV</span><h2>Importar vários de uma vez</h2></div></div>
  <p class="muted">Exporte a planilha no Seller Center do Mercado Livre ou da Shopee, salve como <b>CSV</b> e envie aqui — ou cole o conteúdo abaixo. Também aceita uma lista de links de anúncios, um por linha. Por padrão tudo entra como <b>rascunho</b>. Se marcar <b>publicar ao importar</b>, só vai ao ar o que tiver foto e preço (produto seu) ou foto e link de compra (afiliado) — o resto fica em rascunho. Reimportar a mesma planilha atualiza preço e estoque sem duplicar.</p>
  <div class="grid"><div class="field"><label for="importSource">Fonte</label><select id="importSource"><option value="mercadolivre">Mercado Livre</option><option value="shopee">Shopee</option><option value="csv">CSV genérico</option></select></div>
@@ -121,7 +127,24 @@ $('#view').addEventListener('click',async e=>{
    const preview=await api('import','POST',{source:found.source,items:[found.item],mode:'preview',kind,publish});
    state.importDraft={source:found.source,items:[found.item],preview,kind,publish};
    render();notice('Produto encontrado: confira a prévia abaixo e confirme.');
-  }catch(err){notice(err.message,true);button.disabled=false;button.textContent='Buscar e importar';}
+  }catch(err){
+   state.importManual={url,kind,publish};
+   render();
+   notice('A Shopee bloqueia a leitura automática. Preencha nome, preço e foto abaixo — o link de compra já fica guardado.',true);
+  }
+  return;
+ }
+ if(e.target.closest('#importManualGo')){
+  const manual=state.importManual;if(!manual)return;
+  const name=$('#manualName').value.trim();
+  if(!name)return notice('Preencha o nome do produto.',true);
+  const item={name,price:parseFloat($('#manualPrice').value)||'',image:$('#manualImage').value.trim(),externalUrl:manual.url,category:'Importados',stock:0};
+  const source=/shopee|shope\.ee/i.test(manual.url)?'shopee':'mercadolivre';
+  try{
+   const preview=await api('import','POST',{source,items:[item],mode:'preview',kind:manual.kind,publish:manual.publish});
+   state.importDraft={source,items:[item],preview,kind:manual.kind,publish:manual.publish};
+   state.importManual=null;render();notice('Confira a prévia abaixo e confirme.');
+  }catch(err){notice(err.message,true);}
   return;
  }
  if(e.target.closest('#importTemplate')){
@@ -140,7 +163,7 @@ $('#view').addEventListener('click',async e=>{
  if(e.target.closest('#importCommit')){
   const draft=state.importDraft;if(!draft)return;
   e.target.disabled=true;
-  try{const result=await api('import','POST',{source:draft.source,items:draft.items,mode:'commit',kind:draft.kind,publish:draft.publish});state.importDraft=null;await refresh();render();notice(`Importação concluída: ${result.created} criados, ${result.updated} atualizados e ${result.published} publicados no site.`);}
+  try{document.querySelectorAll('.import-price').forEach((input,idx)=>{const v=parseFloat(input.value);if(!Number.isNaN(v)&&draft.items[idx])draft.items[idx].price=v;});const result=await api('import','POST',{source:draft.source,items:draft.items,mode:'commit',kind:draft.kind,publish:draft.publish});state.importDraft=null;await refresh();render();notice(`Importação concluída: ${result.created} criados, ${result.updated} atualizados e ${result.published} publicados no site.`);}
   catch(err){notice(err.message,true);e.target.disabled=false;}
  }
 });

@@ -25,7 +25,7 @@ export function extractExternalId(source,value){
  }
  if(source==='shopee'){
   // URLs da Shopee costumam terminar em -i.<shop_id>.<item_id>
-  const match=raw.match(/-i\.(\d+)\.(\d+)/);
+  const match=raw.match(/-i\.(\d+)\.(\d+)/)||raw.match(/\/product\/(\d+)\/(\d+)/);
   if(match)return match[2];
   return /^\d{5,}$/.test(raw)?raw:'';
  }

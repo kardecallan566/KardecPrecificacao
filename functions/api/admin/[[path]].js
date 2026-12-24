@@ -5,6 +5,7 @@ import {lookupModel} from '../../../server/makerworld.js';
 import {normalizeSale} from '../../../server/sales.js';
 import {normalizeImportBatch} from '../../../server/importer.js';
 import {fetchProductPage} from '../../../server/product-page.js';
+import {getDb} from '../../../server/db.js';
 const number=(v,name,min=0,max=1e7)=>{const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Object.assign(new Error(`${name} inválido`),{status:400});return n};
 const cents=(v,name)=>Math.round(number(v,name)*100);
 const isUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'}catch{return false}};
@@ -34,7 +35,7 @@ function normalizeProduct(v){
  return {slug,name,description:text(v.description,8000),category:text(v.category||'Decoração',70),price_cents:cents(v.price??0,'Preço'),stock:productKind==='affiliate'?0:Math.floor(number(v.stock??0,'Estoque',0,100000)),status,product_kind:productKind,purchase_url:purchaseUrl,affiliate_network:affiliateNetwork,affiliate_disclosure:productKind==='affiliate'?affiliateDisclosure:'',source_url:source,profile_id:text(v.profileId,30),designer:text(v.designer,140),license_status:licenseStatus,license_reference:licenseReference,images_json:JSON.stringify(images),videos_json:JSON.stringify(videos),shopee_url:link(v.shopee),featured:v.featured?1:0,material:text(v.material||'PETG',30),grams:number(v.grams??0,'Gramas'),print_hours:number(v.hours??0,'Horas'),labor_minutes:number(v.laborMinutes??10,'Trabalho manual'),packaging_cents:cents(v.packaging??1.2,'Embalagem'),extras_cents:cents(v.extras??0,'Insumos'),price_config_json:JSON.stringify(costConfig(v.priceConfig||{}))};
 }
 function normalizePost(v){const title=text(v.title,180),slug=slugify(v.slug||title),excerpt=text(v.excerpt,350),body=text(v.body,50000),status=v.status==='published'?'published':'draft';if(!slug||!title)throw Object.assign(new Error('Título e slug obrigatórios'),{status:400});if(status==='published'&&(!excerpt||!body))throw Object.assign(new Error('Para publicar, preencha o resumo e o texto do artigo'),{status:400});if(v.cover&&!mediaUrl(v.cover))throw Object.assign(new Error('URL da capa inválida'),{status:400});return{title,slug,excerpt,body,cover_url:mediaUrl(v.cover)?text(v.cover,1000):'',tags_json:JSON.stringify(Array.isArray(v.tags)?v.tags.map(x=>text(x,40)).slice(0,8):[]),status};}
-const dbReady=env=>env.DB?null:json({error:'Configure o D1 no Cloudflare antes de usar o painel.'},503);
+const dbReady=env=>getDb(env)?null:json({error:'Configure o D1 no Cloudflare antes de usar o painel.'},503);
 const errorUnique=e=>String(e?.message||'').toLowerCase().includes('unique constraint');
 async function updateProduct(db,id,v){let p=normalizeProduct(v);const old=await db.prepare('SELECT id,stock FROM products WHERE id=?').bind(id).first();if(!old)return json({error:'Produto não encontrado'},404);
  const cols=Object.keys(p);const query=`UPDATE products SET ${cols.map(x=>`${x}=?`).join(',')},updated_at=CURRENT_TIMESTAMP WHERE id=? AND stock=?`;
@@ -63,23 +64,23 @@ export async function onRequest(context){
   if(path[0]==='diagnostics'&&method==='GET'){
    const checks=[];
    const add=(name,ok,detail)=>checks.push({name,ok:!!ok,detail});
-   add('Banco D1 (DB)',env.DB,env.DB?'Binding configurado':'Configure o binding DB no Cloudflare Pages');
+   add('Banco D1 (DB)',getDb(env),getDb(env)?'Binding configurado':'Configure o binding DB no Cloudflare Pages');
    add('Mídia R2 (MEDIA)',env.MEDIA,env.MEDIA?'Binding configurado':'Sem MEDIA, upload de fotos retorna 503');
    add('Domínio canônico (SITE_URL)',env.SITE_URL,env.SITE_URL?String(env.SITE_URL):'Defina SITE_URL para canonical/OG/sitemap usarem o domínio final');
    add('Login do painel',passwordLoginConfigured(env)||(env.CF_ACCESS_TEAM_DOMAIN&&env.CF_ACCESS_AUD&&env.ADMIN_EMAIL),passwordLoginConfigured(env)?'Senha de administrador configurada':'Defina ADMIN_PASSWORD (mínimo 12 caracteres) nas variáveis do Pages');
-   if(env.DB){
+   if(getDb(env)){
     try{
-     const cols=await env.DB.prepare("SELECT name FROM pragma_table_info('products')").all();
+     const cols=await getDb(env).prepare("SELECT name FROM pragma_table_info('products')").all();
      const names=new Set((cols.results||[]).map(r=>r.name));
      add('Migration 0006 (catálogo unificado)',names.has('product_kind'),'Sem ela, cadastrar produto falha');
      add('Migration 0008 (importação)',names.has('source')&&names.has('external_id'),'Sem ela, importar produtos falha');
-     const counts=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM products) products,(SELECT COUNT(*) FROM posts) posts").first();
+     const counts=await getDb(env).prepare("SELECT (SELECT COUNT(*) FROM products) products,(SELECT COUNT(*) FROM posts) posts").first();
      add('Tabelas principais',true,`${counts.products} produtos · ${counts.posts} artigos`);
     }catch(e){add('Banco D1 acessível',false,'Erro ao consultar o D1: aplique as migrations 0001 a 0008');}
    }
    return json({ok:checks.every(c=>c.ok),checks});
   }
-  const missing=dbReady(env);if(missing)return missing;const db=env.DB;
+  const missing=dbReady(env);if(missing)return missing;const db=getDb(env);
   if(path[0]==='settings'){
    if(method==='GET'){const current=await settings(db);let costs={};try{costs=JSON.parse(current.default_costs||'{}')}catch{}current.default_costs=JSON.stringify({...DEFAULT_COSTS,...costs});return json({settings:current});}
    if(method==='PUT'){const b=await bodyJson(request);const keys=['brand','tagline','shopee_url','whatsapp','instagram','tiktok','youtube','default_costs','visual_design','season_event'];const statements=[];for(const k of keys){if(b[k]===undefined)continue;let value=k==='default_costs'?JSON.stringify({...DEFAULT_COSTS,...costConfig(b[k])}):text(b[k],500);if(k.endsWith('_url')||['instagram','tiktok','youtube'].includes(k)){if(value&&!isUrl(value))throw Object.assign(new Error(`URL inválida: ${k}`),{status:400})}if(k==='whatsapp'&&value&&!/^\d{10,15}$/.test(value.replace(/\D/g,'')))throw Object.assign(new Error('WhatsApp inválido: informe DDI+DDD+número'),{status:400});if(k==='visual_design'&&!['cartoon','tech','space','retro','nature'].includes(value))throw Object.assign(new Error('Design visual inválido'),{status:400});if(k==='season_event'&&!['none','halloween','christmas','valentine','easter','june','newyear','carnival','mothers','fathers','children','women','pride','spring','winter','blackfriday','birthday','gamer','anime','maker'].includes(value))throw Object.assign(new Error('Evento sazonal inválido'),{status:400});statements.push(db.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(k,value));}if(statements.length)await db.batch(statements);return json({ok:true});}

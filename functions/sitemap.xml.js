@@ -1,5 +1,6 @@
 import {esc,slugify} from '../server/http.js';
 import {siteOrigin} from '../server/seo.js';
+import {getDb} from '../server/db.js';
 const lastmod=value=>{
  if(!value)return '';
  const date=new Date(String(value).includes('T')?value:String(value).replace(' ','T')+'Z');
@@ -8,11 +9,11 @@ const lastmod=value=>{
 export async function onRequestGet({env,request}){
  const origin=siteOrigin(env,request);
  const urls=[{path:'/'},{path:'/blog/'}];
- if(env.DB){
+ if(getDb(env)){
   const [products,posts,categories]=await Promise.all([
-   env.DB.prepare("SELECT slug,updated_at FROM products WHERE status='published' ORDER BY updated_at DESC LIMIT 5000").all(),
-   env.DB.prepare("SELECT slug,updated_at,published_at FROM posts WHERE status='published' ORDER BY published_at DESC LIMIT 5000").all(),
-   env.DB.prepare("SELECT DISTINCT category FROM products WHERE status='published' AND category<>''").all(),
+   getDb(env).prepare("SELECT slug,updated_at FROM products WHERE status='published' ORDER BY updated_at DESC LIMIT 5000").all(),
+   getDb(env).prepare("SELECT slug,updated_at,published_at FROM posts WHERE status='published' ORDER BY published_at DESC LIMIT 5000").all(),
+   getDb(env).prepare("SELECT DISTINCT category FROM products WHERE status='published' AND category<>''").all(),
   ]);
   urls.push(...(categories.results||[]).map(r=>({path:`/categoria/${slugify(r.category)}`})));
   urls.push(...(products.results||[]).map(r=>({path:`/produto/${encodeURIComponent(r.slug)}`,updated:r.updated_at})));

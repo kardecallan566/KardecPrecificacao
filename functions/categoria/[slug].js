@@ -1,11 +1,12 @@
 import {esc,arr,slugify,htmlResponse} from '../../server/http.js';
 import {shell} from '../../server/render.js';
 import {siteOrigin,breadcrumbJsonLd} from '../../server/seo.js';
+import {getDb} from '../../server/db.js';
 
 export async function onRequestGet({env,params,request}){
- if(!env.DB)return new Response('Loja em configuração',{status:503});
+ if(!getDb(env))return new Response('Loja em configuração',{status:503});
  try{
-  const rows=await env.DB.prepare("SELECT * FROM products WHERE status='published' ORDER BY featured DESC,updated_at DESC LIMIT 500").all();
+  const rows=await getDb(env).prepare("SELECT * FROM products WHERE status='published' ORDER BY featured DESC,updated_at DESC LIMIT 500").all();
   const products=(rows.results||[]).filter(p=>slugify(p.category)===params.slug);
   if(!products.length)return new Response('Categoria não encontrada',{status:404});
   const category=products[0].category;

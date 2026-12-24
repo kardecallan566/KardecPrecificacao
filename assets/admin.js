@@ -194,7 +194,7 @@ async function boot(){
       const button=gate.querySelector('#loginButton'),error=gate.querySelector('#loginError');
       button.disabled=true;button.textContent='Entrando…';error.textContent='';
       try{
-        await api('login',{method:'POST',body:JSON.stringify({password:gate.querySelector('#adminPassword').value})});
+        await api('login','POST',{password:gate.querySelector('#adminPassword').value});
         boot();
       }catch(loginError){
         error.textContent=loginError.message||'Não foi possível entrar.';

@@ -1,5 +1,5 @@
 import {json,fail,bodyJson,boundedBody,guardAdminMutation,slugify,text,arr,productAdmin,settings} from '../../../server/http.js';
-import {requireAdmin} from '../../../server/auth.js';
+import {requireAdmin,attemptPasswordLogin,clearSessionCookie,passwordLoginConfigured} from '../../../server/auth.js';
 import {calculateQuote,DEFAULT_COSTS,licenseAllowed} from '../../../server/pricing.js';
 import {lookupModel} from '../../../server/makerworld.js';
 import {normalizeSale} from '../../../server/sales.js';
@@ -42,8 +42,18 @@ async function updateProduct(db,id,v){let p=normalizeProduct(v);const old=await 
  const result=await db.batch(stmts);
  if(result[0].meta.changes!==1)return json({error:'Estoque alterado por outra operação: atualize a lista e tente novamente'},409);
  return json({ok:true,id});}
-export async function onRequest(context){const auth=await requireAdmin(context);if(auth.error)return auth.error;
- const {request,env}=context;const rejected=guardAdminMutation(request);if(rejected)return rejected;let path=new URL(request.url).pathname.replace(/^\/api\/admin\/?/,'').split('/').filter(Boolean);const method=request.method;
+export async function onRequest(context){
+ const {request,env}=context;let path=new URL(request.url).pathname.replace(/^\/api\/admin\/?/,'').split('/').filter(Boolean);const method=request.method;
+ if(path[0]==='login'&&method==='POST'){const rejected=guardAdminMutation(request);if(rejected)return rejected;
+   const b=await bodyJson(request).catch(()=>({}));
+   const result=await attemptPasswordLogin(request,env,b.password);
+   if(result.error)return json({error:result.error},result.status);
+   const response=json({ok:true});response.headers.set('set-cookie',result.cookie);return response;
+ }
+ if(path[0]==='logout'&&method==='POST'){const rejected=guardAdminMutation(request);if(rejected)return rejected;
+   const response=json({ok:true});response.headers.set('set-cookie',clearSessionCookie());return response;
+ }
+ const auth=await requireAdmin(context);if(auth.error)return auth.error;const rejected=guardAdminMutation(request);if(rejected)return rejected;
  try{
   if(path[0]==='me'&&method==='GET')return json({email:auth.user.email});
   if(path[0]==='lookup'&&method==='POST'){const b=await bodyJson(request);return json(await lookupModel(String(b.url||'')));}
@@ -55,7 +65,7 @@ export async function onRequest(context){const auth=await requireAdmin(context);
    add('Banco D1 (DB)',env.DB,env.DB?'Binding configurado':'Configure o binding DB no Cloudflare Pages');
    add('Mídia R2 (MEDIA)',env.MEDIA,env.MEDIA?'Binding configurado':'Sem MEDIA, upload de fotos retorna 503');
    add('Domínio canônico (SITE_URL)',env.SITE_URL,env.SITE_URL?String(env.SITE_URL):'Defina SITE_URL para canonical/OG/sitemap usarem o domínio final');
-   add('Cloudflare Access',env.CF_ACCESS_TEAM_DOMAIN&&env.CF_ACCESS_AUD&&env.ADMIN_EMAIL,'Proteja /admin/* e /api/admin/* e configure CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD e ADMIN_EMAIL');
+   add('Login do painel',passwordLoginConfigured(env)||(env.CF_ACCESS_TEAM_DOMAIN&&env.CF_ACCESS_AUD&&env.ADMIN_EMAIL),passwordLoginConfigured(env)?'Senha de administrador configurada':'Defina ADMIN_PASSWORD (mínimo 12 caracteres) nas variáveis do Pages');
    if(env.DB){
     try{
      const cols=await env.DB.prepare("SELECT name FROM pragma_table_info('products')").all();

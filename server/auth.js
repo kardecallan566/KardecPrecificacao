@@ -2,7 +2,57 @@ import {json} from './http.js';
 const cache=new Map();
 function decode64(s){const binary=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(binary,c=>c.charCodeAt(0));}
 function parsePart(s){return JSON.parse(new TextDecoder().decode(decode64(s)));}
+const SESSION_COOKIE='klg_admin_session';
+const enc=new TextEncoder();
+function b64url(bytes){let bin='';for(const b of bytes)bin+=String.fromCharCode(b);return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function sha256(text){return new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(text)));}
+function timingSafeEqual(a,b){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;}
+async function hmac(secret,message){
+ const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ return new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(message)));
+}
+function sessionSecret(env){return env.ADMIN_SESSION_SECRET||env.ADMIN_PASSWORD||'';}
+export function passwordLoginConfigured(env){return typeof env.ADMIN_PASSWORD==='string'&&env.ADMIN_PASSWORD.length>=12;}
+export async function createSessionCookie(env){
+ const exp=Math.floor(Date.now()/1000)+7*24*3600;
+ const payload=`v1.${exp}`;
+ const sig=b64url(await hmac(sessionSecret(env),payload));
+ return `${SESSION_COOKIE}=${payload}.${sig}; Path=/; Max-Age=${7*24*3600}; HttpOnly; Secure; SameSite=Strict`;
+}
+export function clearSessionCookie(){return `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`;}
+async function verifySessionCookie(request,env){
+ if(!passwordLoginConfigured(env))return null;
+ const cookie=request.headers.get('cookie')||'';
+ const match=cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(SESSION_COOKIE+'='));
+ if(!match)return null;
+ const value=match.slice(SESSION_COOKIE.length+1);
+ const parts=value.split('.');if(parts.length!==3||parts[0]!=='v1')return null;
+ const exp=Number(parts[1]);if(!Number.isFinite(exp)||exp<=Math.floor(Date.now()/1000))return null;
+ const expected=await hmac(sessionSecret(env),`v1.${parts[1]}`);
+ let given;try{given=decode64(parts[2]);}catch{return null;}
+ if(!timingSafeEqual(expected,given))return null;
+ return {email:env.ADMIN_EMAIL||'admin',via:'password'};
+}
+const loginAttempts=new Map();
+export async function attemptPasswordLogin(request,env,password){
+ if(!passwordLoginConfigured(env))return {error:'Login por senha não configurado: defina ADMIN_PASSWORD (mínimo 12 caracteres) nas variáveis do Pages.',status:503};
+ const ip=request.headers.get('cf-connecting-ip')||'unknown';
+ const now=Date.now();
+ const record=loginAttempts.get(ip);
+ if(record&&record.until>now)return {error:'Muitas tentativas. Aguarde alguns minutos e tente de novo.',status:429};
+ const [given,expected]=await Promise.all([sha256(String(password||'')),sha256(env.ADMIN_PASSWORD)]);
+ if(!timingSafeEqual(given,expected)){
+   const fails=(record&&record.until>now-15*60*1000?record.fails:0)+1;
+   loginAttempts.set(ip,{fails,until:fails>=8?now+15*60*1000:now});
+   await new Promise(r=>setTimeout(r,600));
+   return {error:'Senha incorreta.',status:401};
+ }
+ loginAttempts.delete(ip);
+ return {cookie:await createSessionCookie(env)};
+}
 export async function verifyAdmin(request,env){
+ const session=await verifySessionCookie(request,env);
+ if(session)return session;
  const reqUrl=new URL(request.url);
  const local=reqUrl.hostname==='localhost'||reqUrl.hostname==='127.0.0.1';
  const devToken=request.headers.get('X-Local-Admin-Token');
@@ -26,4 +76,4 @@ export async function verifyAdmin(request,env){
    return {email:payload.email};
  }catch{return null;}
 }
-export async function requireAdmin(context){const user=await verifyAdmin(context.request,context.env);if(!user)return {error:json({error:'Acesso administrativo negado. Configure Cloudflare Access e use sua conta autorizada.'},401)};return {user};}
+export async function requireAdmin(context){const user=await verifyAdmin(context.request,context.env);if(!user)return {error:json({error:'Acesso administrativo negado. Faça login com sua senha de administrador.'},401)};return {user};}

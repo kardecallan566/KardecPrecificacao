@@ -162,7 +162,21 @@ async function boot(){
     if(loadErrors.length)notice('Algumas áreas não carregaram: '+loadErrors.join(' · '),true);
   } catch(e) {
     const local=location.hostname==='localhost'||location.hostname==='127.0.0.1';
-    gate.innerHTML='<section style="width:min(460px,100%);padding:32px;background:white;border:1px solid #e5e9e5;border-radius:12px"><p style="color:#c47d4d;font-weight:900;letter-spacing:.15em;font-size:11px">KARDLOTTGEEK · ÁREA RESTRITA</p><h1 style="font-size:25px;margin:12px 0">Login obrigatório</h1><p style="color:#7e8a87;line-height:1.7">Sessão não validada. O painel e suas abas estão bloqueados. Autentique pelo Cloudflare Access e recarregue.</p>'+(local?'<label for="localToken">Token de desenvolvimento local</label><input id="localToken" type="password" autocomplete="off" style="display:block;width:100%;padding:12px;margin:10px 0;border:1px solid #dfe6e1;border-radius:6px"><button id="localLogin" style="padding:12px 18px;background:#ec8b55;border:0;border-radius:6px;font-weight:800;cursor:pointer">Entrar localmente</button>':'')+'<p style="color:#a04436;font-size:12px;margin-top:16px">'+String(e.message||'Acesso negado').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><a href="/" style="display:inline-block;margin-top:12px;color:#35564c">← Voltar à loja</a></section>';
+    gate.style.background='#0b0e14';
+    gate.innerHTML='<section style="width:min(430px,100%);padding:36px;background:#121826;border:1px solid #26314d;border-radius:22px;color:#eef2e4;box-shadow:0 30px 80px rgba(0,0,0,.5)"><p style="color:#b8e64b;font-weight:900;letter-spacing:.18em;font-size:11px">KARDLOTTGEEK · ÁREA RESTRITA</p><h1 style="font-size:28px;margin:14px 0 8px">Entrar no painel</h1><p style="color:#9aa7bd;line-height:1.6;margin:0 0 22px">Digite sua senha de administrador para gerenciar a loja.</p><form id="loginForm"><label for="adminPassword" style="font-weight:700;font-size:13px">Senha</label><input id="adminPassword" type="password" autocomplete="current-password" required style="display:block;width:100%;padding:14px;margin:8px 0 14px;border:1px solid #33415f;border-radius:12px;background:#0b0e14;color:#eef2e4;font-size:16px;box-sizing:border-box"><button id="loginButton" type="submit" style="width:100%;padding:14px;background:#b8e64b;color:#10160a;border:0;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer">Entrar</button></form><p id="loginError" style="color:#f05b83;font-size:13px;min-height:18px;margin:14px 0 0"></p>'+(local?'<label for="localToken" style="font-size:12px;color:#9aa7bd">Token de desenvolvimento local</label><input id="localToken" type="password" autocomplete="off" style="display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #33415f;border-radius:10px;background:#0b0e14;color:#eef2e4;box-sizing:border-box"><button id="localLogin" style="padding:10px 14px;background:#26314d;color:#eef2e4;border:0;border-radius:10px;font-weight:800;cursor:pointer">Entrar localmente</button>':'')+'<a href="/" style="display:inline-block;margin-top:18px;color:#9aa7bd">← Voltar à loja</a></section>';
+    gate.querySelector('#loginForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const button=gate.querySelector('#loginButton'),error=gate.querySelector('#loginError');
+      button.disabled=true;button.textContent='Entrando…';error.textContent='';
+      try{
+        await api('login',{method:'POST',body:JSON.stringify({password:gate.querySelector('#adminPassword').value})});
+        boot();
+      }catch(loginError){
+        error.textContent=loginError.message||'Não foi possível entrar.';
+        button.disabled=false;button.textContent='Entrar';
+      }
+    });
+    gate.querySelector('#adminPassword').focus();
     if(local)gate.querySelector('#localLogin').addEventListener('click',()=>{state.localToken=gate.querySelector('#localToken').value;boot()});
   }
 }

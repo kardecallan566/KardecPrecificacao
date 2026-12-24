@@ -94,6 +94,10 @@ export async function onRequest(context){
    const b=await bodyJson(request,524288);
    const {source,items,errors}=normalizeImportBatch(b);
    const commit=b.mode==='commit';
+   const kind=b.kind==='affiliate'?'affiliate':'own';
+   const publish=b.publish===true;
+   const network=source==='mercadolivre'?'Mercado Livre':source==='shopee'?'Shopee':'Marketplace';
+   const publishable=item=>publish&&item.images.length>0&&(kind==='affiliate'?!!item.externalUrl:item.priceCents>0);
    const now=new Date().toISOString();
    const plan=[];
    for(const item of items){
@@ -102,27 +106,27 @@ export async function onRequest(context){
     if(!existing&&item.sku)existing=await db.prepare("SELECT * FROM products WHERE sku=? AND source IN (?, 'manual')").bind(item.sku,source).first();
     plan.push({item,existing});
    }
-   const summary={create:plan.filter(x=>!x.existing).length,update:plan.filter(x=>x.existing).length,errors:errors.length};
-   if(!commit)return json({ok:true,mode:'preview',source,summary,errors,items:plan.map(({item,existing})=>({action:existing?'update':'create',name:item.name,externalId:item.externalId,sku:item.sku,price:item.priceCents/100,stock:item.stock,images:item.images.length,existingSlug:existing?.slug||null}))});
-   let created=0,updated=0;
+   const summary={create:plan.filter(x=>!x.existing).length,update:plan.filter(x=>x.existing).length,errors:errors.length,publish:plan.filter(x=>publishable(x.item)).length};
+   if(!commit)return json({ok:true,mode:'preview',source,summary,errors,items:plan.map(({item,existing})=>({action:existing?'update':'create',name:item.name,externalId:item.externalId,sku:item.sku,price:item.priceCents/100,stock:item.stock,images:item.images.length,image:item.images[0]||'',willPublish:publishable(item),existingSlug:existing?.slug||null}))});
+   let created=0,updated=0,published=0;
    for(const {item,existing} of plan){
     if(existing){
      const delta=item.stock-existing.stock;
-     const statements=[db.prepare(`UPDATE products SET price_cents=CASE WHEN ?>0 THEN ? ELSE price_cents END,stock=?,external_url=CASE WHEN ?<>'' THEN ? ELSE external_url END,sku=CASE WHEN ?<>'' THEN ? ELSE sku END,images_json=CASE WHEN ?<>'[]' THEN ? ELSE images_json END,description=CASE WHEN description='' THEN ? ELSE description END,source=?,external_id=CASE WHEN ?<>'' THEN ? ELSE external_id END,last_synced_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?`)
-      .bind(item.priceCents,item.priceCents,item.stock,item.externalUrl,item.externalUrl,item.sku,item.sku,JSON.stringify(item.images),JSON.stringify(item.images),item.description,source,item.externalId,item.externalId,now,existing.id)];
+     const statements=[db.prepare(`UPDATE products SET price_cents=CASE WHEN ?>0 THEN ? ELSE price_cents END,stock=?,external_url=CASE WHEN ?<>'' THEN ? ELSE external_url END,sku=CASE WHEN ?<>'' THEN ? ELSE sku END,images_json=CASE WHEN ?<>'[]' THEN ? ELSE images_json END,description=CASE WHEN description='' THEN ? ELSE description END,source=?,external_id=CASE WHEN ?<>'' THEN ? ELSE external_id END,product_kind=?,purchase_url=CASE WHEN ?<>'' THEN ? ELSE purchase_url END,affiliate_network=CASE WHEN ?='affiliate' THEN ? ELSE affiliate_network END,affiliate_disclosure=CASE WHEN ?='affiliate' AND affiliate_disclosure='' THEN 'Link de afiliado: podemos receber comissão pela compra.' ELSE affiliate_disclosure END,status=CASE WHEN ?=1 THEN 'published' ELSE status END,license_status=CASE WHEN ?=1 AND ?='own' THEN 'own_design' ELSE license_status END,last_synced_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?`)
+      .bind(item.priceCents,item.priceCents,item.stock,item.externalUrl,item.externalUrl,item.sku,item.sku,JSON.stringify(item.images),JSON.stringify(item.images),item.description,source,item.externalId,item.externalId,kind,kind==='affiliate'?item.externalUrl:'',kind==='affiliate'?item.externalUrl:'',kind,network,kind,publishable(item)?1:0,publishable(item)?1:0,kind,now,existing.id)];
      if(delta)statements.push(db.prepare('INSERT INTO inventory_log(id,product_id,delta,reason) VALUES(?,?,?,?)').bind(crypto.randomUUID(),existing.id,delta,'Importação '+source));
-     await db.batch(statements);updated++;
+     await db.batch(statements);updated++;if(publishable(item))published++;
     }else{
      let slug=item.slug;
      if(await db.prepare('SELECT id FROM products WHERE slug=?').bind(slug).first())slug=slug+'-'+(item.externalId||item.sku||crypto.randomUUID().slice(0,8)).toLowerCase().replace(/[^a-z0-9]+/g,'-');
      const id=crypto.randomUUID();
-     const statements=[db.prepare(`INSERT INTO products(id,slug,name,description,category,price_cents,stock,status,license_status,images_json,shopee_url,source,external_id,external_url,sku,last_synced_at) VALUES(?,?,?,?,?,?,?,'draft','pending',?,?,?,?,?,?,?)`)
-      .bind(id,slug,item.name,item.description,item.category,item.priceCents,item.stock,JSON.stringify(item.images),source==='shopee'?item.externalUrl:'',source,item.externalId,item.externalUrl,item.sku,now)];
+     const statements=[db.prepare(`INSERT INTO products(id,slug,name,description,category,price_cents,stock,status,license_status,images_json,shopee_url,source,external_id,external_url,sku,last_synced_at,product_kind,purchase_url,affiliate_network,affiliate_disclosure) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(id,slug,item.name,item.description,item.category,item.priceCents,kind==='affiliate'?0:item.stock,publishable(item)?'published':'draft',kind==='own'&&publishable(item)?'own_design':'pending',JSON.stringify(item.images),source==='shopee'?item.externalUrl:'',source,item.externalId,item.externalUrl,item.sku,now,kind,kind==='affiliate'?item.externalUrl:'',kind==='affiliate'?network:'',kind==='affiliate'?'Link de afiliado: podemos receber comissão pela compra.':'')];
      if(item.stock)statements.push(db.prepare('INSERT INTO inventory_log(id,product_id,delta,reason) VALUES(?,?,?,?)').bind(crypto.randomUUID(),id,item.stock,'Importação '+source));
-     await db.batch(statements);created++;
+     await db.batch(statements);created++;if(publishable(item))published++;
     }
    }
-   return json({ok:true,mode:'commit',source,created,updated,errors});
+   return json({ok:true,mode:'commit',source,kind,created,updated,published,errors});
   }
   if(path[0]==='quotes'){
    if(method==='GET'){const q=await db.prepare('SELECT * FROM quotes ORDER BY created_at DESC LIMIT 60').all();return json({quotes:q.results.map(x=>({id:x.id,title:x.title,sourceUrl:x.source_url,input:JSON.parse(x.input_json),costs:JSON.parse(x.costs_json),result:JSON.parse(x.result_json),createdAt:x.created_at}))});}

@@ -56,7 +56,7 @@ export function parseProductPage(html,url){
  const description=text(decodeEntities(ld?.description||metaContent(html,['og:description','description','twitter:description'])),2000);
  const priceRaw=offers?.price??offers?.lowPrice??metaContent(html,['product:price:amount','og:price:amount']);
  const price=parsePriceBR(priceRaw);
- if(!name||/^(mercado livre|shopee|página não encontrada|page not found)$/i.test(name)){
+ if(!name||/^(mercado livre|shopee|página não encontrada|page not found)$/i.test(name)||/segurança|captcha|verificação|security/i.test(name)){
   throw Object.assign(new Error('Não consegui ler os dados desse link — o marketplace pode ter bloqueado a leitura. Tente o link completo do anúncio ou cadastre pelo CSV.'),{status:422});
  }
  return {

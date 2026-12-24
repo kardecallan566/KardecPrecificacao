@@ -88,13 +88,15 @@ function importItemsFromText(text){
 }
 function importView(){
  const draft=state.importDraft;
- const preview=draft?.preview?`<div class="panel"><div class="panel-header"><h2>Prévia da importação</h2><span class="tag">${draft.preview.summary.create} novos · ${draft.preview.summary.update} atualizações · ${draft.preview.summary.errors} erros</span></div><div class="table-scroll"><table><thead><tr><th>Ação</th><th>Produto</th><th>ID externo</th><th>SKU</th><th>Preço</th><th>Estoque</th><th>Fotos</th></tr></thead><tbody>${draft.preview.items.map(i=>`<tr><td><span class="tag ${i.action==='create'?'published':'draft'}">${i.action==='create'?'Criar':'Atualizar'}</span></td><td>${esc(i.name)}</td><td>${esc(i.externalId||'—')}</td><td>${esc(i.sku||'—')}</td><td>${brl(i.price)}</td><td>${i.stock}</td><td>${i.images}</td></tr>`).join('')}</tbody></table></div>${draft.preview.errors.length?`<p class="warn">${draft.preview.errors.map(e=>`Linha ${e.index+2}: ${esc(e.error)}`).join('<br>')}</p>`:''}<div class="form-actions"><button class="btn orange" id="importCommit">Confirmar importação como rascunho</button></div></div>`:'';
+ const preview=draft?.preview?`<div class="panel"><div class="panel-header"><h2>Prévia da importação</h2><span class="tag">${draft.preview.summary.create} novos · ${draft.preview.summary.update} atualizações · ${draft.preview.summary.errors} erros</span></div><div class="table-scroll"><table><thead><tr><th>Ação</th><th>Produto</th><th>ID externo</th><th>SKU</th><th>Preço</th><th>Estoque</th><th>Foto</th><th>Vai ao ar?</th></tr></thead><tbody>${draft.preview.items.map(i=>`<tr><td><span class="tag ${i.action==='create'?'published':'draft'}">${i.action==='create'?'Criar':'Atualizar'}</span></td><td>${esc(i.name)}</td><td>${esc(i.externalId||'—')}</td><td>${esc(i.sku||'—')}</td><td>${brl(i.price)}</td><td>${i.stock}</td><td>${i.image?`<img src="${esc(safe(i.image))}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">`:'sem foto'}</td><td>${i.willPublish?'<span class="tag published">Publicado</span>':'<span class="tag draft">Rascunho</span>'}</td></tr>`).join('')}</tbody></table></div>${draft.preview.errors.length?`<p class="warn">${draft.preview.errors.map(e=>`Linha ${e.index+2}: ${esc(e.error)}`).join('<br>')}</p>`:''}<div class="form-actions"><button class="btn orange" id="importCommit">Confirmar importação</button></div></div>`:'';
  return `<div class="panel"><div class="panel-header"><div><span class="eyebrow">MERCADO LIVRE · SHOPEE · CSV</span><h2>Importar produtos das suas lojas</h2></div></div>
- <p class="muted">Exporte a planilha no Seller Center do Mercado Livre ou da Shopee, salve como <b>CSV</b> e envie aqui — ou cole o conteúdo abaixo. Também aceita uma lista de links de anúncios, um por linha. Nada é publicado direto: tudo entra como <b>rascunho</b> para você revisar foto, preço e licença antes de publicar. Reimportar a mesma planilha atualiza preço e estoque sem duplicar.</p>
+ <p class="muted">Exporte a planilha no Seller Center do Mercado Livre ou da Shopee, salve como <b>CSV</b> e envie aqui — ou cole o conteúdo abaixo. Também aceita uma lista de links de anúncios, um por linha. Por padrão tudo entra como <b>rascunho</b>. Se marcar <b>publicar ao importar</b>, só vai ao ar o que tiver foto e preço (produto seu) ou foto e link de compra (afiliado) — o resto fica em rascunho. Reimportar a mesma planilha atualiza preço e estoque sem duplicar.</p>
  <div class="grid"><div class="field"><label for="importSource">Fonte</label><select id="importSource"><option value="mercadolivre">Mercado Livre</option><option value="shopee">Shopee</option><option value="csv">CSV genérico</option></select></div>
- <div class="field"><label for="importFile">Arquivo CSV</label><input id="importFile" type="file" accept=".csv,text/csv"></div></div>
+ <div class="field"><label for="importFile">Arquivo CSV</label><input id="importFile" type="file" accept=".csv,text/csv"></div>
+ <div class="field"><label for="importKind">Tipo de produto</label><select id="importKind"><option value="own">Produto meu (minha loja ML/Shopee)</option><option value="affiliate">Afiliado (recomendação com link de compra)</option></select></div>
+ <div class="field"><label><input type="checkbox" id="importPublish"> Publicar ao importar (os que tiverem foto e preço/link)</label><p class="muted small">Produto meu publicado entra como design próprio — só marque se os produtos forem seus.</p></div></div>
  <div class="field" style="margin-top:16px"><label for="importText">Ou cole aqui (CSV ou links, um por linha)</label><textarea id="importText" placeholder="nome;preco;estoque;sku;url;imagem&#10;Miniatura dragão;49,90;5;DRAGAO-01;https://...;https://..."></textarea></div>
- <div class="form-actions"><button class="btn" id="importPreview">Ver prévia</button></div></div>${preview}`;
+ <div class="form-actions"><button class="btn outline" id="importTemplate">Baixar modelo CSV</button><button class="btn" id="importPreview">Ver prévia</button></div></div>${preview}`;
 }
 $('#view').addEventListener('change',async e=>{
  if(e.target.id!=='importFile')return;
@@ -104,18 +106,23 @@ $('#view').addEventListener('change',async e=>{
  notice('Arquivo carregado. Clique em “Ver prévia”.');
 });
 $('#view').addEventListener('click',async e=>{
+ if(e.target.closest('#importTemplate')){
+  const csv='nome;preco;estoque;sku;categoria;url;imagem;descricao\nMiniatura dragão;49,90;5;DRAGAO-01;Miniaturas;https://produto.mercadolivre.com.br/MLB-1234567890;https://exemplo.com/foto.jpg;Peça impressa em 3D\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='modelo-importacao-klg.csv';a.click();URL.revokeObjectURL(a.href);
+  return;
+ }
  if(e.target.closest('#importPreview')){
-  const source=$('#importSource').value;
+  const source=$('#importSource').value,kind=$('#importKind').value,publish=$('#importPublish').checked;
   const items=importItemsFromText($('#importText').value);
   if(!items.length)return notice('Cole um CSV ou links de anúncios primeiro.',true);
-  try{const preview=await api('import','POST',{source,items,mode:'preview'});state.importDraft={source,items,preview};render();}
+  try{const preview=await api('import','POST',{source,items,mode:'preview',kind,publish});state.importDraft={source,items,preview,kind,publish};render();}
   catch(err){notice(err.message,true)}
   return;
  }
  if(e.target.closest('#importCommit')){
   const draft=state.importDraft;if(!draft)return;
   e.target.disabled=true;
-  try{const result=await api('import','POST',{source:draft.source,items:draft.items,mode:'commit'});state.importDraft=null;await refresh();render();notice(`Importação concluída: ${result.created} criados e ${result.updated} atualizados como rascunho. Revise em Produtos antes de publicar.`);}
+  try{const result=await api('import','POST',{source:draft.source,items:draft.items,mode:'commit',kind:draft.kind,publish:draft.publish});state.importDraft=null;await refresh();render();notice(`Importação concluída: ${result.created} criados, ${result.updated} atualizados e ${result.published} publicados no site.`);}
   catch(err){notice(err.message,true);e.target.disabled=false;}
  }
 });

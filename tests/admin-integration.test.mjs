@@ -202,7 +202,7 @@ test('importação marketplace: prévia, rascunho e reimportação sem duplicar'
   const items=[{name:'Miniatura importada',price:'49,90',stock:5,sku:'MINI-01',externalUrl:'https://produto.mercadolivre.com.br/MLB-1234567890-miniatura',image:'https://example.org/mini.jpg'}];
   const preview=await call(db,'import','POST',{source:'mercadolivre',items,mode:'preview'});
   assert.equal(preview.status,200,JSON.stringify(preview.data));
-  assert.deepEqual(preview.data.summary,{create:1,update:0,errors:0});
+  assert.deepEqual(preview.data.summary,{create:1,update:0,errors:0,publish:0});
   assert.equal((await call(db,'products')).data.products.length,0,'prévia não grava');
 
   const commit=await call(db,'import','POST',{source:'mercadolivre',items,mode:'commit'});
@@ -243,5 +243,21 @@ test('diagnóstico de configuração e exclusão de mídia',async()=>{
   assert.deepEqual(deleted,['products/12345678-1234-1234-1234-123456789abc.jpg']);
   const bad=await admin({request:request('media','DELETE',{url:'/media/../segredo'}),env:mediaEnv});
   assert.equal(bad.status,400);
+ }finally{db.close();}
+});
+
+test('importação afiliada publica direto e aparece no catálogo público',async()=>{
+ const db=memoryD1();try{
+  const items=[{name:'Achadinho geek',price:'29,90',externalUrl:'https://shopee.com.br/produto-i.111.222',image:'https://example.org/achadinho.jpg'}];
+  const preview=await call(db,'import','POST',{source:'shopee',items,mode:'preview',kind:'affiliate',publish:true});
+  assert.equal(preview.data.items[0].willPublish,true);
+  const commit=await call(db,'import','POST',{source:'shopee',items,mode:'commit',kind:'affiliate',publish:true});
+  assert.equal(commit.data.published,1);
+  const products=(await call(db,'products')).data.products;
+  assert.equal(products[0].status,'published');
+  assert.equal(products[0].productKind,'affiliate');
+  assert.match(products[0].purchaseUrl,/shopee/);
+  const pub=await publicProducts({env:env(db),request:new Request('http://localhost/api/products')});
+  assert.equal((await pub.json()).products.length,1);
  }finally{db.close();}
 });

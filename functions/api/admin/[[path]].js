@@ -5,6 +5,7 @@ import {lookupModel} from '../../../server/makerworld.js';
 import {normalizeSale} from '../../../server/sales.js';
 import {normalizeImportBatch} from '../../../server/importer.js';
 import {fetchProductPage} from '../../../server/product-page.js';
+import {STARTER_POSTS} from '../../../server/blog-seed.js';
 import {getDb} from '../../../server/db.js';
 const number=(v,name,min=0,max=1e7)=>{const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Object.assign(new Error(`${name} inválido`),{status:400});return n};
 const cents=(v,name)=>Math.round(number(v,name)*100);
@@ -252,6 +253,17 @@ export async function onRequest(context){
   }
   if(path[0]==='blog'){
    if(method==='GET'){const q=await db.prepare('SELECT * FROM posts ORDER BY updated_at DESC LIMIT 200').all();return json({posts:q.results.map(p=>({id:p.id,slug:p.slug,title:p.title,excerpt:p.excerpt,body:p.body,cover:p.cover_url,tags:arr(p.tags_json),status:p.status,publishedAt:p.published_at}))});}
+   if(path[1]==='seed'&&method==='POST'){
+    let created=0;
+    for(const post of STARTER_POSTS){
+     const exists=await db.prepare('SELECT id FROM posts WHERE slug=?').bind(post.slug).first();
+     if(exists)continue;
+     await db.prepare('INSERT INTO posts(id,title,slug,excerpt,body,cover_url,tags_json,status,published_at) VALUES(?,?,?,?,?,?,?,?,NULL)')
+      .bind(crypto.randomUUID(),post.title,post.slug,post.excerpt,post.body,'',JSON.stringify(post.tags),'draft').run();
+     created++;
+    }
+    return json({ok:true,created});
+   }
    if(method==='POST'){const p=normalizePost(await bodyJson(request,262144));const id=crypto.randomUUID();await db.prepare('INSERT INTO posts(id,title,slug,excerpt,body,cover_url,tags_json,status,published_at) VALUES(?,?,?,?,?,?,?,?,?)').bind(id,p.title,p.slug,p.excerpt,p.body,p.cover_url,p.tags_json,p.status,p.status==='published'?new Date().toISOString():null).run();return json({ok:true,id},201);}
    if(path[1]&&method==='PUT'){const p=normalizePost(await bodyJson(request,262144));const r=await db.prepare("UPDATE posts SET title=?,slug=?,excerpt=?,body=?,cover_url=?,tags_json=?,status=?,published_at=CASE WHEN ?='published' THEN COALESCE(published_at,?) ELSE NULL END,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(p.title,p.slug,p.excerpt,p.body,p.cover_url,p.tags_json,p.status,p.status,new Date().toISOString(),path[1]).run();return r.meta.changes?json({ok:true}):json({error:'Artigo não encontrado'},404);}
    if(path[1]&&method==='DELETE'){const r=await db.prepare('DELETE FROM posts WHERE id=?').bind(path[1]).run();return r.meta.changes?json({ok:true}):json({error:'Artigo não encontrado'},404);}

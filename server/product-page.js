@@ -51,26 +51,33 @@ export function parseProductPage(html,url){
  const titleTag=decodeEntities((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||'');
  const name=text(decodeEntities(ld?.name||metaContent(html,['og:title','twitter:title'])||titleTag)
   .replace(/\s*[|\-–]\s*(Mercado Livre|Shopee).*$/i,''),140);
- const imageRaw=ld?.image?(Array.isArray(ld.image)?ld.image[0]:ld.image):metaContent(html,['og:image','twitter:image']);
+ const imageRaw=ld?.image?(Array.isArray(ld.image)?ld.image[0]:ld.image)
+  :metaContent(html,['og:image','twitter:image','og:image:url'])
+  ||decodeEntities((html.match(/<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)["']/i)||[])[1]||'')
+  ||decodeEntities((html.match(/itemprop=["']image["'][^>]+content=["']([^"']+)["']/i)||[])[1]||'');
  const image=typeof imageRaw==='string'?imageRaw:(imageRaw?.url||'');
  const description=text(decodeEntities(ld?.description||metaContent(html,['og:description','description','twitter:description'])),2000);
- const priceRaw=offers?.price??offers?.lowPrice??metaContent(html,['product:price:amount','og:price:amount']);
+ const priceRaw=(offers?.price??offers?.lowPrice??metaContent(html,['product:price:amount','og:price:amount']))
+  ||decodeEntities((html.match(/itemprop=["']price["'][^>]+content=["']([^"']+)["']/i)||[])[1]||'');
  const price=parsePriceBR(priceRaw);
  if(!name||/^(mercado livre|shopee|página não encontrada|page not found)$/i.test(name)||/segurança|captcha|verificação|security/i.test(name)){
   throw Object.assign(new Error('Não consegui ler os dados desse link — o marketplace pode ter bloqueado a leitura. Tente o link completo do anúncio ou cadastre pelo CSV.'),{status:422});
  }
- return {
-  source,
-  item:{
+ const item={
    name,
    description,
    price:price||'',
-   stock:0,
+   stock:Math.max(0,Math.floor(Number(offers?.inventoryLevel?.value??offers?.inventoryLevel??ld?.inventoryLevel?.value??0))||0),
    externalUrl:url,
    externalId:extractExternalId(source,url),
    image:image&&/^https:\/\//i.test(image)?image:'',
    category:'Importados',
-  },
+  };
+ const missing=[['foto',item.image],['preço',item.price],['descrição',item.description]].filter(([,v])=>!v).map(([k])=>k);
+ return {
+  source,
+  missing,
+  item,
  };
 }
 

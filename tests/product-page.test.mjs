@@ -27,3 +27,11 @@ test('link: extrai título, foto, preço e descrição do JSON-LD/OG',()=>{
 test('link: página bloqueada/sem dados gera erro claro',()=>{
   assert.throws(()=>parseProductPage('<html><head><title>Shopee</title></head></html>','https://shopee.com.br/x-i.1.2'),/Não consegui ler/);
 });
+
+test('link: resultado parcial não falha, lista o que faltou',()=>{
+  const html='<html><head><title>Miniatura Gato | Mercado Livre</title><meta property="og:image" content="https://http2.mlstatic.com/gato.jpg"></head></html>';
+  const {item,missing}=parseProductPage(html,'https://produto.mercadolivre.com.br/MLB-1234567890-gato');
+  assert.equal(item.name,'Miniatura Gato');
+  assert.equal(item.image,'https://http2.mlstatic.com/gato.jpg');
+  assert.deepEqual(missing,['preço','descrição']);
+});

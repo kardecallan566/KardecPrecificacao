@@ -1,11 +1,12 @@
 import {esc,arr,htmlResponse} from '../../server/http.js';
 import {shell,formatDateBR} from '../../server/render.js';
 import {siteOrigin,breadcrumbJsonLd} from '../../server/seo.js';
+import {getDb} from '../../server/db.js';
 
 export async function onRequestGet({env,request}){
- if(!env.DB)return new Response('Blog em configuração',{status:503});
+ if(!getDb(env))return new Response('Blog em configuração',{status:503});
  try{
-  const rows=await env.DB.prepare("SELECT * FROM posts WHERE status='published' ORDER BY published_at DESC LIMIT 80").all();
+  const rows=await getDb(env).prepare("SELECT * FROM posts WHERE status='published' ORDER BY published_at DESC LIMIT 80").all();
   const posts=rows.results||[];
   const featured=posts[0];
   const rest=posts.slice(1);

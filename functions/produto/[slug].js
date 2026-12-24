@@ -1,17 +1,18 @@
 import {esc,arr,settings,htmlResponse} from '../../server/http.js';
 import {shell,bodyText} from '../../server/render.js';
 import {siteOrigin,absoluteUrl,breadcrumbJsonLd} from '../../server/seo.js';
+import {getDb} from '../../server/db.js';
 export async function onRequestGet({env,params,request}){
- if(!env.DB)return new Response('Loja em configuração',{status:503});
- const p=await env.DB.prepare("SELECT * FROM products WHERE slug=? AND status='published'").bind(params.slug).first();
+ if(!getDb(env))return new Response('Loja em configuração',{status:503});
+ const p=await getDb(env).prepare("SELECT * FROM products WHERE slug=? AND status='published'").bind(params.slug).first();
  if(!p)return new Response('Produto não encontrado',{status:404});
- const s=await settings(env.DB),affiliate=p.product_kind==='affiliate',link=affiliate?p.purchase_url:(p.shopee_url||s.shopee_url);
+ const s=await settings(getDb(env)),affiliate=p.product_kind==='affiliate',link=affiliate?p.purchase_url:(p.shopee_url||s.shopee_url);
  const photos=arr(p.images_json),videos=arr(p.videos_json),ready=p.stock>0;
  const whatsapp=String(s.whatsapp||'').replace(/\D/g,'');
  const message=encodeURIComponent(`Olá! Tenho interesse no produto ${p.name}. Pode me informar a disponibilidade e o prazo?`);
  const whatsappUrl=whatsapp?`https://wa.me/${whatsapp}?text=${message}`:'';
  const gallery=`<div class="detail-gallery"><div class="detail-image">${photos[0]?`<img src="${esc(photos[0])}" alt="${esc(p.name)}">`:'<span class="giant-icon">✳</span>'}</div>${photos.length>1?`<div class="detail-thumbs">${photos.map((x,i)=>`<button class="detail-thumb ${i===0?'active':''}" type="button" data-photo="${i}" aria-label="Ver imagem ${i+1}"><img loading="lazy" src="${esc(x)}" alt="${esc(p.name)}"></button>`).join('')}</div>`:''}${videos.length?`<div class="detail-videos">${videos.map(x=>/\.(mp4|webm)(\?|$)/i.test(x)?`<video controls preload="metadata" src="${esc(x)}"></video>`:`<a href="${esc(x)}" rel="noopener noreferrer" target="_blank">Assistir vídeo do produto ↗</a>`).join('')}</div>`:''}</div>`;
- const related=await env.DB.prepare("SELECT id,name,slug,price_cents,images_json,stock,featured,product_kind FROM products WHERE status='published' AND id<>? ORDER BY featured DESC,updated_at DESC LIMIT 4").bind(p.id).all();
+ const related=await getDb(env).prepare("SELECT id,name,slug,price_cents,images_json,stock,featured,product_kind FROM products WHERE status='published' AND id<>? ORDER BY featured DESC,updated_at DESC LIMIT 4").bind(p.id).all();
  const relatedCards=(related.results||[]).map(x=>{const im=arr(x.images_json)[0];return `<a class="related-card" href="/produto/${esc(x.slug)}"><div class="related-photo">${im?`<img loading="lazy" src="${esc(im)}" alt="${esc(x.name)}">`:'<span>✳</span>'}</div><b>${esc(x.name)}</b><strong>${x.price_cents>0?'R$ '+(x.price_cents/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):'Ver preço'}</strong></a>`}).join('');
  const availability=affiliate?'<span class="detail-availability ready">● Produto recomendado · venda no marketplace</span>':ready?'<span class="detail-availability ready">● Disponível para pronta entrega</span>':'<span class="detail-availability consult">● Consulte disponibilidade e prazo de produção</span>'; 
  const actions=affiliate&&link?`<a class="button primary" href="${esc(link)}" rel="nofollow sponsored noopener noreferrer" target="_blank">Ver produto no ${esc(p.affiliate_network||'marketplace')} ↗</a><p class="affiliate-note">${esc(p.affiliate_disclosure||'Link de afiliado: podemos receber comissão pela compra.')}</p>`:ready&&link?`<a class="button primary" href="${esc(link)}" rel="noopener noreferrer" target="_blank">Comprar na Shopee ↗</a>${whatsappUrl?`<a class="button secondary" href="${esc(whatsappUrl)}" rel="noopener noreferrer" target="_blank">Tirar dúvidas no WhatsApp</a>`:''}`:whatsappUrl?`<a class="button primary" href="${esc(whatsappUrl)}" rel="noopener noreferrer" target="_blank">Consultar pelo WhatsApp ↗</a>`:'';

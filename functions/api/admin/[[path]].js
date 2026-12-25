@@ -93,6 +93,14 @@ export async function onRequest(context){
   }
   if(path[0]==='products'){
    if(method==='GET'){const q=await db.prepare('SELECT * FROM products ORDER BY updated_at DESC LIMIT 300').all();return json({products:q.results.map(productAdmin)});}
+   if(path[1]==='publish-ready'&&method==='POST'){
+    const r=await db.prepare(`UPDATE products SET status='published',updated_at=CURRENT_TIMESTAMP
+     WHERE status='draft' AND images_json<>'[]' AND images_json<>''
+     AND ((product_kind='own' AND price_cents>0 AND license_status IN ('own_design','approved'))
+       OR (product_kind='affiliate' AND purchase_url<>''))`).run();
+    const left=await db.prepare("SELECT COUNT(*) total FROM products WHERE status='draft'").first();
+    return json({ok:true,published:r.meta.changes||0,draftsLeft:left?.total||0});
+   }
    if(method==='POST'){const p=normalizeProduct(await bodyJson(request));const id=crypto.randomUUID();const fields=['id',...Object.keys(p)];const insert=db.prepare(`INSERT INTO products(${fields.join(',')}) VALUES(${fields.map(()=>'?').join(',')})`).bind(id,...Object.values(p));const writes=[insert];if(p.stock)writes.push(db.prepare('INSERT INTO inventory_log(id,product_id,delta,reason) VALUES(?,?,?,?)').bind(crypto.randomUUID(),id,p.stock,'Estoque inicial'));await db.batch(writes);return json({ok:true,id},201);}
    if(path[1]&&method==='PUT')return await updateProduct(db,path[1],await bodyJson(request));
    if(path[1]&&method==='DELETE'){const r=await db.prepare("UPDATE products SET status='archived',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(path[1]).run();return r.meta.changes?json({ok:true}):json({error:'Produto não encontrado'},404);}

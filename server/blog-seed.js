@@ -2,6 +2,7 @@
 export const STARTER_POSTS=[
  {
   slug:'como-cuidar-da-sua-peca-impressa-em-3d',
+  cover:'https://cf.shopee.com.br/file/br-11134207-820l6-moosq9k0xwqt51',
   title:'Como cuidar da sua peça impressa em 3D',
   excerpt:'Limpeza, sol, calor e armazenamento: os cuidados simples que fazem sua miniatura durar anos sem desbotar nem deformar.',
   tags:['cuidados','impressão 3d'],
@@ -25,6 +26,7 @@ Seguindo isso, sua peça segue firme na prateleira — do arquivo pra sua coleç
  },
  {
   slug:'pla-ou-petg-qual-material-escolher',
+  cover:'https://cf.shopee.com.br/file/br-11134207-820l5-mpsvy9khn30je2',
   title:'PLA ou PETG: qual material escolher para sua peça?',
   excerpt:'Os dois materiais mais usados na impressão 3D têm forças diferentes. Entenda qual combina com miniatura, utilidade e peça externa.',
   tags:['materiais','impressão 3d'],
@@ -47,6 +49,7 @@ Seguindo isso, sua peça segue firme na prateleira — do arquivo pra sua coleç
  },
  {
   slug:'do-arquivo-pra-prateleira-como-nasce-uma-peca-3d',
+  cover:'https://cf.shopee.com.br/file/br-11134207-820l4-moxkk08jfda89c',
   title:'Do arquivo pra prateleira: como nasce uma peça 3D',
   excerpt:'Modelagem, fatiamento, impressão camada por camada e acabamento: os bastidores de uma peça Kardlottgeek.',
   tags:['bastidores','processo'],
@@ -69,6 +72,7 @@ Retiramos suportes, lixamos os pontos necessários e conferimos a peça inteira 
 
  {
   slug:'como-escolher-miniatura-para-presentear',
+  cover:'https://cf.shopee.com.br/file/br-11134207-820mg-mooof0m1ltz71a',
   title:'Como escolher uma miniatura 3D para presentear',
   excerpt:'Personagem favorito, tamanho, material e prazo: o guia rápido pra acertar no presente geek sem errar a mão.',
   tags:['presentes','miniaturas'],
@@ -93,6 +97,7 @@ Impressão sob demanda leva tempo: encomende com antecedência, principalmente p
  },
  {
   slug:'encomenda-personalizada-como-funciona',
+  cover:'https://cf.shopee.com.br/file/br-11134201-820lb-mqx4m2dptz476b',
   title:'Encomenda personalizada: como funciona na Kardlottgeek',
   excerpt:'Do pedido no WhatsApp à peça pronta: etapas, prazos e o que precisamos de você pra tirar sua ideia do papel.',
   tags:['encomendas','bastidores'],
@@ -114,6 +119,7 @@ Peça personalizada é feita só pra você — por isso o prazo é um pouco maio
  },
  {
   slug:'por-que-peca-3d-tem-linhas-camadas',
+  cover:'https://cf.shopee.com.br/file/br-11134207-820m6-mooof0lr86wz92',
   title:'Por que peça impressa em 3D tem linhas de camada?',
   excerpt:'As linhinhas na superfície não são defeito: são a assinatura do processo. Entenda o que são e quando elas importam.',
   tags:['impressão 3d','curiosidades'],
@@ -132,6 +138,7 @@ Cada peça é única, produzida sob demanda, sem molde e sem estoque parado. As 
  },
  {
   slug:'setup-gamer-com-pecas-3d',
+  cover:'https://cf.shopee.com.br/file/br-11134207-820m2-mqhuhzqf7pj4f2',
   title:'Setup gamer com peças 3D: 5 ideias pra organizar e decorar',
   excerpt:'Suporte de headset, porta-celular, miniaturas e organizadores: como a impressão 3D deixa seu setup com a sua cara.',
   tags:['setup','gamer'],

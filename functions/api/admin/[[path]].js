@@ -299,13 +299,17 @@ export async function onRequest(context){
    if(path[1]==='seed'&&method==='POST'){
     let created=0;
     for(const post of STARTER_POSTS){
-     const exists=await db.prepare('SELECT id FROM posts WHERE slug=?').bind(post.slug).first();
-     if(exists)continue;
+     const exists=await db.prepare('SELECT id,cover_url FROM posts WHERE slug=?').bind(post.slug).first();
+     if(exists){if(post.cover&&!exists.cover_url)await db.prepare('UPDATE posts SET cover_url=? WHERE id=?').bind(post.cover,exists.id).run();continue;}
      await db.prepare('INSERT INTO posts(id,title,slug,excerpt,body,cover_url,tags_json,status,published_at) VALUES(?,?,?,?,?,?,?,?,NULL)')
-      .bind(crypto.randomUUID(),post.title,post.slug,post.excerpt,post.body,'',JSON.stringify(post.tags),'draft').run();
+      .bind(crypto.randomUUID(),post.title,post.slug,post.excerpt,post.body,post.cover||'',JSON.stringify(post.tags),'draft').run();
      created++;
     }
     return json({ok:true,created});
+   }
+   if(path[1]==='publish-ready'&&method==='POST'){
+    const r=await db.prepare("UPDATE posts SET status='published',published_at=COALESCE(published_at,?),updated_at=CURRENT_TIMESTAMP WHERE status='draft' AND excerpt<>'' AND body<>''").bind(new Date().toISOString()).run();
+    return json({ok:true,published:r.meta.changes||0});
    }
    if(method==='POST'){const p=normalizePost(await bodyJson(request,262144));const id=crypto.randomUUID();await db.prepare('INSERT INTO posts(id,title,slug,excerpt,body,cover_url,tags_json,status,published_at) VALUES(?,?,?,?,?,?,?,?,?)').bind(id,p.title,p.slug,p.excerpt,p.body,p.cover_url,p.tags_json,p.status,p.status==='published'?new Date().toISOString():null).run();return json({ok:true,id},201);}
    if(path[1]&&method==='PUT'){const p=normalizePost(await bodyJson(request,262144));const r=await db.prepare("UPDATE posts SET title=?,slug=?,excerpt=?,body=?,cover_url=?,tags_json=?,status=?,published_at=CASE WHEN ?='published' THEN COALESCE(published_at,?) ELSE NULL END,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(p.title,p.slug,p.excerpt,p.body,p.cover_url,p.tags_json,p.status,p.status,new Date().toISOString(),path[1]).run();return r.meta.changes?json({ok:true}):json({error:'Artigo não encontrado'},404);}

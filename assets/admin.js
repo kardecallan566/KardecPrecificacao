@@ -88,8 +88,15 @@ function importItemsFromText(text){
 }
 function importView(){
  const draft=state.importDraft;
+ queueMicrotask(async()=>{const el=document.querySelector('#mlStatus');if(!el||el.dataset.done)return;el.dataset.done='1';
+  try{const r=await api('ml/status');el.textContent=r.connected?'Conectado ✅ — sincronize quando quiser atualizar foto, preço e estoque.':r.configured?'Aplicação configurada. Clique em conectar e autorize sua conta vendedora.':'Aguardando a aplicação do DevCenter ser aprovada e as chaves configuradas no Cloudflare.';}
+  catch{el.textContent='Não foi possível verificar a conexão agora.';}});
  const preview=draft?.preview?`<div class="panel"><div class="panel-header"><h2>Prévia da importação</h2><span class="tag">${draft.preview.summary.create} novos · ${draft.preview.summary.update} atualizações · ${draft.preview.summary.errors} erros</span></div><div class="table-scroll"><table><thead><tr><th>Ação</th><th>Produto</th><th>ID externo</th><th>SKU</th><th>Preço</th><th>Estoque</th><th>Foto</th><th>Vai ao ar?</th></tr></thead><tbody>${draft.preview.items.map(i=>`<tr><td><span class="tag ${i.action==='create'?'published':'draft'}">${i.action==='create'?'Criar':'Atualizar'}</span></td><td>${esc(i.name)}</td><td>${esc(i.externalId||'—')}</td><td>${esc(i.sku||'—')}</td><td><input class="import-price" data-index="${draft.preview.items.indexOf(i)}" type="number" min="0" step="0.01" value="${i.price||''}" placeholder="0,00" style="width:110px"></td><td>${i.stock}</td><td>${i.image?`<img src="${esc(safe(i.image))}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">`:`<input class="import-image" data-index="${draft.preview.items.indexOf(i)}" type="url" placeholder="Cole a URL da foto" style="width:180px">`}</td><td>${i.willPublish?'<span class="tag published">Publicado</span>':'<span class="tag draft">Rascunho</span>'}</td></tr>`).join('')}</tbody></table></div>${draft.preview.errors.length?`<p class="warn">${draft.preview.errors.map(e=>`Linha ${e.index+2}: ${esc(e.error)}`).join('<br>')}</p>`:''}<div class="form-actions"><button class="btn orange" id="importCommit">Confirmar importação</button></div></div>`:'';
- return `<div class="panel"><div class="panel-header"><div><span class="eyebrow">COLAR LINK · MERCADO LIVRE · SHOPEE</span><h2>Importar produto pelo link</h2></div></div>
+ return `<div class="panel"><div class="panel-header"><div><span class="eyebrow">CONEXÃO OFICIAL · API</span><h2>Mercado Livre automático</h2></div></div>
+ <p class="muted" id="mlStatus">Verificando conexão…</p>
+ <div class="form-actions"><button class="btn outline" id="mlConnect">Conectar Mercado Livre</button><button class="btn orange" id="mlSync">Sincronizar meus anúncios</button></div>
+ <p class="muted small">Com a aplicação aprovada no DevCenter e as chaves configuradas no Cloudflare, a sincronização traz título, foto, preço e estoque dos seus anúncios ativos direto da API.</p></div>
+ <div class="panel"><div class="panel-header"><div><span class="eyebrow">COLAR LINK · MERCADO LIVRE · SHOPEE</span><h2>Importar produto pelo link</h2></div></div>
  <p class="muted">Cole o link do anúncio: o site lê título, foto, preço e descrição da página pública, mostra na vitrine e o botão de compra leva o cliente de volta pra página do produto no marketplace.</p>
  <div class="grid"><div class="field span2"><label for="importUrl">Link do produto</label><input id="importUrl" type="url" placeholder="https://produto.mercadolivre.com.br/MLB-... ou https://shopee.com.br/..."></div>
  <div class="field"><label for="importUrlKind">Tipo</label><select id="importUrlKind"><option value="affiliate">Afiliado / recomendação</option><option value="own">Produto meu</option></select></div>
@@ -118,6 +125,17 @@ $('#view').addEventListener('change',async e=>{
  notice('Arquivo carregado. Clique em “Ver prévia”.');
 });
 $('#view').addEventListener('click',async e=>{
+ if(e.target.closest('#mlConnect')){
+  try{const r=await api('ml/connect','POST',{});window.open(r.url,'_blank','noopener');notice('Autorize na página do Mercado Livre e volte aqui.');}
+  catch(err){notice(err.message,true);}
+  return;
+ }
+ if(e.target.closest('#mlSync')){
+  const button=e.target.closest('#mlSync');button.disabled=true;button.textContent='Sincronizando…';
+  try{const r=await api('ml/sync','POST',{});await refresh();render();notice(`Mercado Livre sincronizado: ${r.created} novos, ${r.updated} atualizados.`);}
+  catch(err){notice(err.message,true);button.disabled=false;button.textContent='Sincronizar meus anúncios';}
+  return;
+ }
  if(e.target.closest('#importUrlGo')){
   const url=$('#importUrl').value.trim(),kind=$('#importUrlKind').value,publish=$('#importUrlPublish').checked;
   if(!url)return notice('Cole o link do produto primeiro.',true);

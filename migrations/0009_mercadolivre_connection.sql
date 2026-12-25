@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS ml_connection (
+ id INTEGER PRIMARY KEY CHECK (id=1),
+ ml_user_id TEXT NOT NULL DEFAULT '',
+ access_token_enc TEXT NOT NULL DEFAULT '',
+ refresh_token_enc TEXT NOT NULL DEFAULT '',
+ expires_at TEXT NOT NULL DEFAULT '',
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

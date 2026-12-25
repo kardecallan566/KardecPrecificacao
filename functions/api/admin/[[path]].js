@@ -6,6 +6,8 @@ import {normalizeSale} from '../../../server/sales.js';
 import {normalizeImportBatch} from '../../../server/importer.js';
 import {fetchProductPage} from '../../../server/product-page.js';
 import {STARTER_POSTS} from '../../../server/blog-seed.js';
+import {mlConfigured,mlAuthUrl,fetchMlItems} from '../../../server/mercadolivre.js';
+import {siteOrigin} from '../../../server/seo.js';
 import {getDb} from '../../../server/db.js';
 const number=(v,name,min=0,max=1e7)=>{const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Object.assign(new Error(`${name} inválido`),{status:400});return n};
 const cents=(v,name)=>Math.round(number(v,name)*100);
@@ -93,6 +95,36 @@ export async function onRequest(context){
    if(path[1]&&method==='DELETE'){const r=await db.prepare("UPDATE products SET status='archived',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(path[1]).run();return r.meta.changes?json({ok:true}):json({error:'Produto não encontrado'},404);}
   }
 
+  if(path[0]==='ml'&&path[1]==='status'&&method==='GET'){
+   let connected=false;
+   try{connected=Boolean((await db.prepare('SELECT ml_user_id FROM ml_connection WHERE id=1').first())?.ml_user_id);}catch{connected=false;}
+   return json({ok:true,configured:mlConfigured(env),connected});
+  }
+  if(path[0]==='ml'&&path[1]==='connect'&&method==='POST'){
+   if(!mlConfigured(env))return json({error:'Faltam ML_CLIENT_ID e ML_CLIENT_SECRET nas variáveis do Cloudflare Pages.'},409);
+   return json({ok:true,url:mlAuthUrl(env,siteOrigin(env,request),crypto.randomUUID())});
+  }
+  if(path[0]==='ml'&&path[1]==='sync'&&method==='POST'){
+   const items=await fetchMlItems(env,db,siteOrigin(env,request));
+   const {items:normalized}=normalizeImportBatch({source:'mercadolivre',items});
+   let created=0,updated=0;
+   for(const item of normalized){
+    const existing=await db.prepare("SELECT id FROM products WHERE source='mercadolivre' AND external_id=?").bind(item.externalId).first();
+    const publishable=item.images.length>0&&item.priceCents>0;
+    if(existing){
+     await db.prepare("UPDATE products SET price_cents=?,stock=?,external_url=?,images_json=CASE WHEN ?<>'[]' THEN ? ELSE images_json END,license_status='own_design',status=CASE WHEN ?=1 THEN 'published' ELSE status END,last_synced_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+      .bind(item.priceCents,item.stock,item.externalUrl,JSON.stringify(item.images),JSON.stringify(item.images),publishable?1:0,new Date().toISOString(),existing.id).run();
+     updated++;
+    }else{
+     let slug=item.slug;
+     if(await db.prepare('SELECT id FROM products WHERE slug=?').bind(slug).first())slug=slug+'-'+item.externalId.toLowerCase();
+     await db.prepare(`INSERT INTO products(id,slug,name,description,category,price_cents,stock,status,license_status,images_json,source,external_id,external_url,last_synced_at,product_kind) VALUES(?,?,?,?,?,?,?,?,?,?,'mercadolivre',?,?,?,'own')`)
+      .bind(crypto.randomUUID(),slug,item.name,item.description,item.category,item.priceCents,item.stock,publishable?'published':'draft','own_design',JSON.stringify(item.images),item.externalId,item.externalUrl,new Date().toISOString()).run();
+     created++;
+    }
+   }
+   return json({ok:true,created,updated,total:normalized.length});
+  }
   if(path[0]==='import-url'&&method==='POST'){
    const b=await bodyJson(request);
    const result=await fetchProductPage(b.url);

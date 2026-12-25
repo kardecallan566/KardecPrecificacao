@@ -1,8 +1,7 @@
 import {esc} from './http.js';
 import {metaTags,jsonLdScript} from './seo.js';
 
-export function shell({title,description,body,canonical='',image='',imageAlt='',type='website',publishedAt='',modifiedAt='',tags=[],jsonLd=[],bodyClass='',extraCss=[],extraScripts=[],extraScripts=[]}) {
- const scripts=extraScripts.map(src=>`<script src="${esc(src)}" defer></script>`).join('');
+export function shell({title,description,body,canonical='',image='',imageAlt='',type='website',publishedAt='',modifiedAt='',tags=[],jsonLd=[],bodyClass='',extraCss=[],extraScripts=[]}) {
  const scripts=extraScripts.map(src=>`<script src="${esc(src)}" defer></script>`).join('');
  const css=extraCss.map(href=>`<link rel="stylesheet" href="${esc(href)}">`).join('');
  const structured=(Array.isArray(jsonLd)?jsonLd:[jsonLd]).filter(Boolean).map(jsonLdScript).join('');

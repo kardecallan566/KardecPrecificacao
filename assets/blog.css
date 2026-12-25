@@ -77,3 +77,9 @@
 .blog-cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:24px;border:1px solid var(--line);box-shadow:var(--shadow);margin:26px 0 34px}
 .editorial-image img{width:100%;height:100%;object-fit:cover;display:block}
 .blog-featured-art img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+
+/* Filtro de tags do blog */
+.blog-tags{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 28px}
+.blog-tags .tag{display:inline-flex;align-items:center;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em;text-decoration:none;transition:.2s}
+.blog-tags .tag:hover{color:var(--lime);border-color:var(--lime);transform:translateY(-1px)}
+.blog-tags .tag.published{background:var(--lime);border-color:var(--lime);color:#10150a}

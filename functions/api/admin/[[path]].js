@@ -77,6 +77,9 @@ export async function onRequest(context){
      const names=new Set((cols.results||[]).map(r=>r.name));
      add('Migration 0006 (catálogo unificado)',names.has('product_kind'),'Sem ela, cadastrar produto falha');
      add('Migration 0008 (importação)',names.has('source')&&names.has('external_id'),'Sem ela, importar produtos falha');
+     const mlTable=await getDb(env).prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='ml_connection'").first().catch(()=>null);
+     add('Migration 0009 (conexão ML)',mlTable,'Sem ela, a conexão com o Mercado Livre não salva');
+     add('Chaves Mercado Livre',mlConfigured(env),mlConfigured(env)?'ML_CLIENT_ID/SECRET configurados':'Defina ML_CLIENT_ID e ML_CLIENT_SECRET nas variáveis do Pages quando a aplicação for aprovada');
      const counts=await getDb(env).prepare("SELECT (SELECT COUNT(*) FROM products) products,(SELECT COUNT(*) FROM posts) posts").first();
      add('Tabelas principais',true,`${counts.products} produtos · ${counts.posts} artigos`);
     }catch(e){add('Banco D1 acessível',false,'Erro ao consultar o D1: aplique as migrations 0001 a 0008');}

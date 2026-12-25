@@ -1,0 +1,12 @@
+{
+  "name": "Kardlottgeek",
+  "short_name": "KLG",
+  "description": "Miniaturas, decoração e presentes geek impressos em 3D.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "icons": [
+    { "src": "/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

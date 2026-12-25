@@ -308,6 +308,7 @@ export async function onRequest(context){
     return json({ok:true,created});
    }
    if(path[1]==='publish-ready'&&method==='POST'){
+    for(const post of STARTER_POSTS)if(post.cover)await db.prepare("UPDATE posts SET cover_url=? WHERE slug=? AND (cover_url='' OR cover_url IS NULL)").bind(post.cover,post.slug).run();
     const r=await db.prepare("UPDATE posts SET status='published',published_at=COALESCE(published_at,?),updated_at=CURRENT_TIMESTAMP WHERE status='draft' AND excerpt<>'' AND body<>''").bind(new Date().toISOString()).run();
     return json({ok:true,published:r.meta.changes||0});
    }

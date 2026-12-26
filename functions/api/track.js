@@ -11,6 +11,7 @@ export async function onRequestPost({env,request}){
   const seed=(request.headers.get('cf-connecting-ip')||'')+'|'+(request.headers.get('user-agent')||'')+'|'+day;
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(seed));
   const visitor=[...new Uint8Array(digest)].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('');
+  await db.prepare('CREATE TABLE IF NOT EXISTS pageviews (id TEXT PRIMARY KEY,path TEXT NOT NULL,referrer TEXT NOT NULL DEFAULT \'\',visitor TEXT NOT NULL DEFAULT \'\',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)').run();
   await db.prepare('INSERT INTO pageviews(id,path,referrer,visitor) VALUES(?,?,?,?)')
     .bind(crypto.randomUUID(),path,referrer,visitor).run();
  }catch{}

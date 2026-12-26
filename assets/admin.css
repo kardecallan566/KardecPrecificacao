@@ -79,3 +79,12 @@ td small{color:#77839b}
 .makerworld-result{background:#10141f;border-color:#26304a}
 .breakdown>div{background:#10141f;color:#a7b0c2}.breakdown b{color:#b8e64b}
 .assistant-chat{border-color:#26304a}.chat-message.user{background:rgba(184,230,75,.14)}.chat-message.bot{background:#1b2336}
+
+/* Analytics do dashboard */
+.ana-chart{display:flex;align-items:flex-end;gap:6px;height:130px;margin:14px 0 22px;padding:14px;background:rgba(255,255,255,.03);border:1px solid var(--line-soft,#2a3040);border-radius:16px}
+.ana-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.ana-bar i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#b8e64b,#5f8f2a)}
+.ana-bar span{font-size:10px;color:var(--muted,#9aa4b5)}
+.ana-cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:760px){.ana-cols{grid-template-columns:1fr}}
+.stat small{display:block;color:var(--muted,#9aa4b5);font-size:12px;margin-top:4px}

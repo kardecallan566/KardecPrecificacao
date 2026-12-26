@@ -77,25 +77,22 @@ function season(){
  if(event==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  host.appendChild(el('season-glow'));
  if(event==='christmas'||event==='winter'){
-  host.appendChild(el('season-houses',SVG.houses));
-  host.appendChild(el('season-santa',SVG.santa));
-  host.appendChild(el('season-snowman',SVG.snowman));
-  host.appendChild(el('season-gift g1',SVG.gift));
-  host.appendChild(el('season-gift g2',SVG.gift));
+  host.appendChild(el('season-flake-big f1','❄'));
+  host.appendChild(el('season-flake-big f2','❅'));
+  if(event==='christmas')host.appendChild(el('season-tree-big','🎄'));
   snowCanvas(host);
  }else if(event==='halloween'){
   host.appendChild(el('season-moon'));
-  host.appendChild(el('season-houses dark',SVG.houses));
-  for(let i=0;i<5;i++){const b=el('season-bat b'+(i+1),SVG.bat);host.appendChild(b);}
-  host.appendChild(el('season-pumpkin p-left',SVG.pumpkin));
-  host.appendChild(el('season-pumpkin p-right',SVG.pumpkin));
+  host.appendChild(el('season-pumpkin-big pb1',SVG.pumpkin));
+  host.appendChild(el('season-pumpkin-big pb2',SVG.pumpkin));
+  for(let i=0;i<4;i++)host.appendChild(el('season-bat b'+(i+1),SVG.bat));
   host.appendChild(el('season-fog'));
  }else if(event==='valentine'||event==='mothers'||event==='women'){
   host.appendChild(el('season-heart-big h1',SVG.heart));
   host.appendChild(el('season-heart-big h2',SVG.heart));
   heartsCanvas(host);
  }else if(event==='newyear'){
-  host.appendChild(el('season-skyline',SVG.skyline));
+  host.appendChild(el('season-star-big','✦'));
   fireworks(host);
  }else{
   const symbols={easter:'🌷',june:'🎊',carnival:'🎭',fathers:'⚙️',children:'🎈',pride:'🌈',spring:'🌸',blackfriday:'⚡',birthday:'🎂',gamer:'🎮',anime:'🌸',maker:'⚙️'};

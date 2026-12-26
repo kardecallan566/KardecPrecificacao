@@ -294,6 +294,21 @@ export async function onRequest(context){
    const taskCounts={pending:0,in_progress:0,done:0,cancelled:0,byPriority:{low:0,normal:0,high:0}};for(const row of taskSummary.results){taskCounts[row.status]=(taskCounts[row.status]||0)+row.count;if(row.status==='pending'||row.status==='in_progress')taskCounts.byPriority[row.priority]+=row.count;}
    return json({products:productList,tasks:tasks.results,lowStock:productList.filter(p=>p.product_kind!=='affiliate'&&p.stock<=2),customers:customerCounts,tasksSummary:taskCounts,sales:{orders:summary.orders,gross:summary.gross/100,contribution:summary.contribution/100,last30Days:{orders:last30.orders,gross:last30.gross/100,contribution:last30.contribution/100},byChannel:channels.results.map(x=>({...x,gross:x.gross/100})),byProduct:salesByProduct.results.map(x=>({...x,gross:x.gross/100,contribution:x.contribution/100})),recent:recentSales.results.map(x=>({...x,gross:x.gross_cents/100,contribution:x.contribution_cents/100}))}});
   }
+  if(path[0]==='visits'&&method==='GET'){
+   const q=async(sql)=>{try{return (await db.prepare(sql).all()).results||[];}catch{return[];}};
+   const one=async(sql)=>{try{return await db.prepare(sql).first()||{};}catch{return{};}};
+   const [today,week,month,series,topPages,referrers,productsTotal,postsTotal]=await Promise.all([
+    one("SELECT COUNT(*) views,COUNT(DISTINCT visitor) uniques FROM pageviews WHERE date(created_at)=date('now')"),
+    one("SELECT COUNT(*) views,COUNT(DISTINCT visitor) uniques FROM pageviews WHERE created_at>=datetime('now','-7 days')"),
+    one("SELECT COUNT(*) views,COUNT(DISTINCT visitor) uniques FROM pageviews WHERE created_at>=datetime('now','-30 days')"),
+    q("SELECT date(created_at) day,COUNT(*) views,COUNT(DISTINCT visitor) uniques FROM pageviews WHERE created_at>=datetime('now','-14 days') GROUP BY day ORDER BY day"),
+    q("SELECT path,COUNT(*) views FROM pageviews WHERE created_at>=datetime('now','-30 days') GROUP BY path ORDER BY views DESC LIMIT 8"),
+    q("SELECT referrer,COUNT(*) views FROM pageviews WHERE created_at>=datetime('now','-30 days') AND referrer<>'' GROUP BY referrer ORDER BY views DESC LIMIT 6"),
+    one("SELECT COUNT(*) total,SUM(status='published') published,SUM(stock) stock FROM products"),
+    one("SELECT COUNT(*) total,SUM(status='published') published FROM posts"),
+   ]);
+   return json({today,week,month,series,topPages,referrers,products:productsTotal,posts:postsTotal});
+  }
   if(path[0]==='blog'){
    if(method==='GET'){const q=await db.prepare('SELECT * FROM posts ORDER BY updated_at DESC LIMIT 200').all();return json({posts:q.results.map(p=>({id:p.id,slug:p.slug,title:p.title,excerpt:p.excerpt,body:p.body,cover:p.cover_url,tags:arr(p.tags_json),status:p.status,publishedAt:p.published_at}))});}
    if(path[1]==='seed'&&method==='POST'){

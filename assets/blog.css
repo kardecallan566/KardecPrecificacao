@@ -83,3 +83,16 @@
 .blog-tags .tag{display:inline-flex;align-items:center;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em;text-decoration:none;transition:.2s}
 .blog-tags .tag:hover{color:var(--lime);border-color:var(--lime);transform:translateY(-1px)}
 .blog-tags .tag.published{background:var(--lime);border-color:var(--lime);color:#10150a}
+
+/* Calculadora pública */
+.calc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:28px 0}
+.calc-form label{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700;color:var(--muted)}
+.calc-form input{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--text);font:inherit;font-size:17px}
+.calc-form input:focus{outline:2px solid var(--lime);border-color:transparent}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.calc-grid{grid-template-columns:1fr}}
+.calc-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:22px;padding:26px}
+.calc-card h3{margin:0 0 6px;color:var(--lime);letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.calc-price{font-size:clamp(34px,5vw,48px);font-weight:900;letter-spacing:-.03em;margin:6px 0 18px}
+.calc-profit{color:var(--lime)}
+.calc-note{grid-column:1/-1;font-size:13px}

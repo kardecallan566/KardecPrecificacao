@@ -292,3 +292,12 @@ html[data-event="christmas"] .product-card,html[data-event="winter"] .product-ca
 html[data-event="halloween"] .product-photo::after{content:"🎃";position:absolute;right:10px;bottom:8px;font-size:24px;z-index:3;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 html[data-event="valentine"] .product-photo::after{content:"💗";position:absolute;right:10px;bottom:8px;font-size:22px;z-index:3}
 html[data-event="newyear"] .product-photo::after{content:"✨";position:absolute;right:10px;bottom:8px;font-size:22px;z-index:3}
+
+/* Temas minimalistas: atmosfera, não decoração */
+.season-lights{position:absolute;top:0;left:0;right:0;height:26px;background-image:radial-gradient(circle 5px at 12px 14px,#ff5c5c 98%,transparent),radial-gradient(circle 5px at 44px 20px,#ffd166 98%,transparent),radial-gradient(circle 5px at 76px 12px,#7ee081 98%,transparent),radial-gradient(circle 5px at 108px 19px,#35c9ff 98%,transparent);background-size:128px 26px;background-repeat:repeat-x;filter:drop-shadow(0 0 8px rgba(255,209,102,.8));animation:lights-twinkle 1.6s ease-in-out infinite alternate}
+@keyframes lights-twinkle{from{opacity:.65}to{opacity:1}}
+.season-moon.small{width:74px;height:74px;top:9vh;right:6vw;opacity:.9}
+html[data-event="christmas"] body,html[data-event="winter"] body{background:radial-gradient(90% 60% at 50% -10%,#12263a 0%,var(--bg) 55%)}
+html[data-event="halloween"] body{background:radial-gradient(90% 60% at 80% -10%,#2a1745 0%,var(--bg) 55%)}
+html[data-event="valentine"] body{background:radial-gradient(90% 60% at 50% 110%,#3a1226 0%,var(--bg) 55%)}
+html[data-event="newyear"] body{background:radial-gradient(90% 60% at 50% -10%,#1a1440 0%,var(--bg) 55%)}

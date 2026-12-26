@@ -278,3 +278,17 @@ html[data-event="christmas"] .product-card,html[data-event="winter"] .product-ca
 .season-skyline{position:absolute;left:0;right:0;bottom:0;height:140px;opacity:.85}
 .season-skyline svg{width:100%;height:100%}
 @media(max-width:760px){.season-snowman{width:72px}.season-santa{width:220px}.season-moon{width:78px;height:78px}.season-pumpkin{width:72px}}
+
+/* Cenas refinadas no padrão do Dia dos Namorados */
+.season-flake-big{position:absolute;color:#dff1ff;opacity:.16;line-height:1;filter:blur(.4px)}
+.season-flake-big.f1{left:3vw;top:10vh;font-size:190px;animation:flake-spin 40s linear infinite}
+.season-flake-big.f2{right:4vw;bottom:12vh;font-size:140px;animation:flake-spin 32s linear infinite reverse}
+@keyframes flake-spin{to{transform:rotate(360deg)}}
+.season-tree-big{position:absolute;right:6vw;top:12vh;font-size:110px;opacity:.22;filter:blur(.3px)}
+.season-pumpkin-big{position:absolute;opacity:.18;filter:blur(.4px)}
+.season-pumpkin-big.pb1{left:3vw;top:16vh;width:170px}
+.season-pumpkin-big.pb2{right:4vw;bottom:14vh;width:130px}
+.season-star-big{position:absolute;left:5vw;top:10vh;font-size:170px;color:#ffd166;opacity:.16;line-height:1;animation:flake-spin 46s linear infinite}
+html[data-event="halloween"] .product-photo::after{content:"🎃";position:absolute;right:10px;bottom:8px;font-size:24px;z-index:3;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+html[data-event="valentine"] .product-photo::after{content:"💗";position:absolute;right:10px;bottom:8px;font-size:22px;z-index:3}
+html[data-event="newyear"] .product-photo::after{content:"✨";position:absolute;right:10px;bottom:8px;font-size:22px;z-index:3}

@@ -1,4 +1,5 @@
-import {shell,htmlResponse} from '../server/render.js';
+import {shell} from '../server/render.js';
+import {htmlResponse} from '../server/http.js';
 export function onRequestGet(){
  const body=`<main class="detail-page calc-page">
   <p class="eyebrow">FERRAMENTA GRÁTIS KLG</p>

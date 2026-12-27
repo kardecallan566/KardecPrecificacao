@@ -1,6 +1,5 @@
-// Remove o fundo branco das fotos de produto (vindas de link externo) direto
-// no navegador: apaga o branco conectado às bordas e deixa transparente.
-// Se algo falhar (CORS, rede), a foto original continua aparecendo.
+// Remove fundo branco só quando a foto é claramente de fundo branco:
+// borda majoritariamente branca e remoção limpa. Senão mantém a original.
 (function(){
  const cache=new Map();
  function process(src){
@@ -15,7 +14,12 @@
      const ctx=canvas.getContext('2d',{willReadFrequently:true});
      ctx.drawImage(img,0,0,w,h);
      const data=ctx.getImageData(0,0,w,h),px=data.data;
-     const white=i=>px[i]>235&&px[i+1]>235&&px[i+2]>235;
+     const white=i=>px[i]>242&&px[i+1]>242&&px[i+2]>242;
+     // a borda precisa ser quase toda branca (foto de fundo branco de verdade)
+     let border=0,borderWhite=0;
+     for(let x=0;x<w;x++){border+=2;if(white(x*4))borderWhite++;if(white(((h-1)*w+x)*4))borderWhite++;}
+     for(let y=0;y<h;y++){border+=2;if(white(y*w*4))borderWhite++;if(white((y*w+w-1)*4))borderWhite++;}
+     if(borderWhite/border<0.72)return resolve(null);
      const seen=new Uint8Array(w*h),stack=[];
      const push=(x,y)=>{const n=y*w+x;if(!seen[n]&&white(n*4)){seen[n]=1;stack.push(n);}};
      for(let x=0;x<w;x++){push(x,0);push(x,h-1);}
@@ -26,7 +30,16 @@
       const x=n%w,y=(n/w)|0;
       if(x>0)push(x-1,y);if(x<w-1)push(x+1,y);if(y>0)push(x,y-1);if(y<h-1)push(x,y+1);
      }
-     if(removed<w*h*0.02)return resolve(null); // quase nada de branco: mantém original
+     const ratio=removed/(w*h);
+     if(ratio<0.08||ratio>0.88)return resolve(null);
+     // suaviza a borda do recorte (anti-serrilhado)
+     for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+      const n=y*w+x;
+      if(px[n*4+3]!==0&&(seen[n-1]||seen[n+1]||seen[n-w]||seen[n+w])){
+       const i=n*4,lum=(px[i]+px[i+1]+px[i+2])/3;
+       if(lum>205)px[i+3]=Math.round(255*(255-lum)/50);
+      }
+     }
      ctx.putImageData(data,0,0);
      resolve(canvas.toDataURL('image/png'));
     }catch(e){resolve(null);}
@@ -41,9 +54,7 @@
   const out=await process(img.currentSrc||img.src);
   if(out){img.src=out;img.classList.add('cutout');}
  }
- function scan(root){
-  (root||document).querySelectorAll('img[data-remove-bg]').forEach(apply);
- }
+ function scan(root){(root||document).querySelectorAll('img[data-remove-bg]').forEach(apply);}
  window.KLGCutout={scan};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan());
  else scan();

@@ -301,3 +301,16 @@ html[data-event="christmas"] body,html[data-event="winter"] body{background:radi
 html[data-event="halloween"] body{background:radial-gradient(90% 60% at 80% -10%,#2a1745 0%,var(--bg) 55%)}
 html[data-event="valentine"] body{background:radial-gradient(90% 60% at 50% 110%,#3a1226 0%,var(--bg) 55%)}
 html[data-event="newyear"] body{background:radial-gradient(90% 60% at 50% -10%,#1a1440 0%,var(--bg) 55%)}
+
+/* Arte conceitual sazonal: camadas, luz e profundidade */
+.scene-bottom{position:absolute;left:0;right:0;bottom:0;height:300px;opacity:.9}
+.scene-bottom svg{width:100%;height:100%}
+.season-aurora{position:absolute;inset:-20% -10% auto;height:62vh;background:linear-gradient(105deg,transparent 18%,rgba(80,255,190,.16) 38%,rgba(90,180,255,.20) 52%,rgba(190,120,255,.14) 66%,transparent 84%);filter:blur(28px);animation:aurora-move 14s ease-in-out infinite alternate;transform-origin:top}
+@keyframes aurora-move{from{transform:translateX(-4%) skewX(-6deg);opacity:.75}to{transform:translateX(4%) skewX(5deg);opacity:1}}
+.season-stars{position:absolute;inset:0;background-image:radial-gradient(circle 1.6px at 8% 14%,#fff 98%,transparent),radial-gradient(circle 1.2px at 22% 30%,#cfe6ff 98%,transparent),radial-gradient(circle 1.8px at 38% 10%,#fff 98%,transparent),radial-gradient(circle 1.2px at 54% 24%,#ffe9b8 98%,transparent),radial-gradient(circle 1.6px at 68% 12%,#fff 98%,transparent),radial-gradient(circle 1.2px at 82% 28%,#cfe6ff 98%,transparent),radial-gradient(circle 1.8px at 93% 16%,#fff 98%,transparent),radial-gradient(circle 1.1px at 15% 44%,#fff 98%,transparent),radial-gradient(circle 1.1px at 76% 42%,#fff 98%,transparent);animation:stars-twinkle 3.4s ease-in-out infinite alternate}
+.season-stars.dim{opacity:.55}
+@keyframes stars-twinkle{from{opacity:.55}to{opacity:1}}
+.season-fog.fog2{bottom:56px;height:120px;animation-duration:19s;opacity:.7}
+.season-bokeh{position:absolute;inset:0;background-image:radial-gradient(circle 90px at 12% 78%,rgba(255,92,138,.16),transparent 70%),radial-gradient(circle 130px at 86% 22%,rgba(255,140,180,.13),transparent 70%),radial-gradient(circle 70px at 64% 88%,rgba(255,92,138,.12),transparent 70%);animation:aurora-move 16s ease-in-out infinite alternate}
+.season-layer::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 42%,transparent 58%,rgba(0,0,0,.42));pointer-events:none}
+@media(max-width:760px){.scene-bottom{height:190px}}

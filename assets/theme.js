@@ -10,6 +10,31 @@ const SVG={
  heart:`<svg viewBox="0 0 100 92"><path d="M50 84C20 60 6 42 6 26 6 12 17 4 29 4c9 0 17 5 21 13 4-8 12-13 21-13 12 0 23 8 23 22 0 16-14 34-44 58z" fill="#ff5c8a"/></svg>`,
  skyline:`<svg viewBox="0 0 900 140" preserveAspectRatio="none"><path d="M0 140V70h70v70zM80 140V40h60v100zM150 140V84h80v56zM240 140V26h54v114zM304 140V64h76v76zM390 140V46h62v94zM462 140V90h84v50zM556 140V34h58v106zM624 140V72h72v68zM706 140V50h60v90zM776 140V86h124v54z" fill="#0a0e1a"/><g fill="#ffd166" opacity=".9"><rect x="96" y="58" width="10" height="12"/><rect x="258" y="46" width="10" height="12"/><rect x="408" y="64" width="10" height="12"/><rect x="574" y="54" width="10" height="12"/><rect x="724" y="68" width="10" height="12"/><rect x="30" y="88" width="10" height="12"/><rect x="330" y="82" width="10" height="12"/></g></svg>`
 };
+
+const SCENE={
+ natal:`<svg viewBox="0 0 1440 340" preserveAspectRatio="none">
+  <path d="M0 340V250Q240 190 520 232T1040 224T1440 246V340Z" fill="#16283e"/>
+  <path d="M0 340V292Q320 240 700 278T1440 286V340Z" fill="#1e3550"/>
+  <path d="M0 340V318Q420 282 900 306T1440 312V340Z" fill="#e9f2fc"/>
+  <g fill="#0d1b2c"><path d="M30 300l16-64 16 64zM33 268l13-48 13 48z"/><path d="M86 300l16-64 16 64zM89 268l13-48 13 48z"/><path d="M1240 300l16-64 16 64zM1243 268l13-48 13 48z"/><path d="M1300 300l16-64 16 64zM1303 268l13-48 13 48z"/><path d="M1362 300l16-64 16 64zM1365 268l13-48 13 48z"/></g>
+  <g><rect x="1180" y="238" width="86" height="62" rx="4" fill="#13253c"/><path d="M1170 242l53-40 53 40z" fill="#e9f2fc"/><rect x="1208" y="258" width="24" height="24" fill="#ffd166"/><path d="M1220 258v24M1208 270h24" stroke="#13253c" stroke-width="3"/></g>
+  <g><rect x="176" y="252" width="70" height="50" rx="4" fill="#13253c"/><path d="M168 256l43-34 43 34z" fill="#e9f2fc"/><rect x="198" y="268" width="20" height="20" fill="#ffb35c"/></g>
+ </svg>`,
+ halloween:`<svg viewBox="0 0 1440 340" preserveAspectRatio="none">
+  <path d="M0 340V272Q360 214 760 254T1440 262V340Z" fill="#170f2b"/>
+  <path d="M0 340V308Q480 268 980 296T1440 302V340Z" fill="#100a20"/>
+  <g stroke="#08050f" stroke-width="9" fill="none" stroke-linecap="round">
+   <path d="M120 316q6-70-14-118M106 236q-34-26-58-24M110 214q26-34 52-38"/>
+   <path d="M1310 318q-4-76 16-124M1324 232q36-24 62-20M1320 210q-28-32-56-34"/>
+  </g>
+  <g><rect x="1186" y="196" width="96" height="108" fill="#0c0718"/><path d="M1176 200l58-52 58 52z" fill="#08050f"/><rect x="1214" y="140" width="34" height="60" fill="#0c0718"/><path d="M1208 144l23-30 23 30z" fill="#08050f"/><rect x="1224" y="162" width="14" height="18" fill="#ffb35c"/><rect x="1204" y="230" width="16" height="22" fill="#ffd166"/><rect x="1246" y="238" width="16" height="22" fill="#ffb35c"/></g>
+  <g fill="#08050f"><path d="M60 318h10v-26h-10zM84 318h10v-18h-10zM1330 320h10v-24h-10z"/></g>
+ </svg>`,
+ anoNovo:`<svg viewBox="0 0 1440 300" preserveAspectRatio="none">
+  <path d="M0 300V170h110v130zM126 300V110h86v190zM228 300V196h120v104zM364 300V84h78v216zM458 300V150h104v150zM578 300V120h88v180zM682 300V206h126v94zM824 300V96h82v204zM922 300V164h108v136zM1046 300V128h90v172zM1152 300V188h118v112zM1286 300V142h154v158z" fill="#0a0e24"/>
+  <g fill="#ffd166"><rect x="40" y="196" width="11" height="14" opacity="0.9"/><rect x="150" y="140" width="11" height="14" opacity="0.7"/><rect x="390" y="116" width="11" height="14" opacity="0.95"/><rect x="606" y="150" width="11" height="14" opacity="0.8"/><rect x="852" y="128" width="11" height="14" opacity="0.9"/><rect x="1074" y="158" width="11" height="14" opacity="0.75"/><rect x="1320" y="176" width="11" height="14" opacity="0.9"/><rect x="486" y="182" width="11" height="14" opacity="0.6"/><rect x="950" y="196" width="11" height="14" opacity="0.7"/><rect x="262" y="224" width="11" height="14" opacity="0.65"/></g>
+ </svg>`
+};
 function el(cls,html){const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;return d;}
 function snowCanvas(host,interactive=true){
  const canvas=document.createElement('canvas');canvas.className='season-canvas';host.appendChild(canvas);
@@ -77,16 +102,24 @@ function season(){
  if(event==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  host.appendChild(el('season-glow'));
  if(event==='christmas'||event==='winter'){
-  if(event==='christmas')host.appendChild(el('season-lights'));
+  host.appendChild(el('season-aurora'));
+  host.appendChild(el('season-stars'));
+  if(event==='christmas'){host.appendChild(el('season-lights'));host.appendChild(el('scene-bottom',SCENE.natal));}
   snowCanvas(host);
  }else if(event==='halloween'){
+  host.appendChild(el('season-stars dim'));
   host.appendChild(el('season-moon small'));
+  host.appendChild(el('scene-bottom',SCENE.halloween));
   host.appendChild(el('season-fog'));
+  host.appendChild(el('season-fog fog2'));
  }else if(event==='valentine'||event==='mothers'||event==='women'){
+  host.appendChild(el('season-bokeh'));
   host.appendChild(el('season-heart-big h1',SVG.heart));
   host.appendChild(el('season-heart-big h2',SVG.heart));
   heartsCanvas(host);
  }else if(event==='newyear'){
+  host.appendChild(el('season-stars'));
+  host.appendChild(el('scene-bottom skyline2',SCENE.anoNovo));
   fireworks(host);
  }else{
   const symbols={easter:'🌷',june:'🎊',carnival:'🎭',fathers:'⚙️',children:'🎈',pride:'🌈',spring:'🌸',blackfriday:'⚡',birthday:'🎂',gamer:'🎮',anime:'🌸',maker:'⚙️'};

@@ -122,3 +122,9 @@ html[data-event="christmas"] .editorial-card::before,html[data-event="winter"] .
 .blog-article h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.03em;margin:0 0 20px}
 .blog-article .muted{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 2px;margin:0 0 30px}
 .blog-article .blog-cover{width:100%;border-radius:24px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);margin:0 0 36px}
+
+/* FAQ */
+.faq-list{display:grid;gap:12px;margin:30px 0}
+.faq-item{border:1px solid var(--line);border-radius:16px;padding:16px 20px;background:var(--surface)}
+.faq-item summary{cursor:pointer;font-weight:800;font-size:17px}
+.faq-item p{color:var(--muted);line-height:1.65;margin:12px 0 2px}

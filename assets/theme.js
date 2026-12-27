@@ -102,9 +102,11 @@ function season(){
  if(event==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  host.appendChild(el('season-glow'));
  if(event==='christmas'||event==='winter'){
-  host.appendChild(el('season-aurora'));
+  if(event==='christmas'){
+   const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/season-natal.css';document.head.appendChild(link);
+   host.appendChild(el('season-art'));
+  }
   host.appendChild(el('season-stars'));
-  if(event==='christmas'){host.appendChild(el('season-lights'));host.appendChild(el('scene-bottom',SCENE.natal));}
   snowCanvas(host);
  }else if(event==='halloween'){
   host.appendChild(el('season-stars dim'));

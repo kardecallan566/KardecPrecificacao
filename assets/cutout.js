@@ -13,7 +13,18 @@
      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
      const ctx=canvas.getContext('2d',{willReadFrequently:true});
      ctx.drawImage(img,0,0,w,h);
-     const data=ctx.getImageData(0,0,w,h),px=data.data;
+     // corta faixas brancas de letterbox (topo/rodapé) sem tocar na foto
+     const full=ctx.getImageData(0,0,w,h),fp=full.data;
+     const rowWhite=y=>{let c=0;for(let x=0;x<w;x+=4){const i=(y*w+x)*4;if(fp[i]>242&&fp[i+1]>242&&fp[i+2]>242)c++;}return c/(w/4)>0.985;};
+     let top=0,bottom=h-1;
+     while(top<h*0.4&&rowWhite(top))top++;
+     while(bottom>h*0.6&&rowWhite(bottom))bottom--;
+     if(top>h*0.03||bottom<h*0.97){
+      const ch=bottom-top+1,c2=document.createElement('canvas');c2.width=w;c2.height=ch;
+      c2.getContext('2d').drawImage(canvas,0,top,w,ch,0,0,w,ch);
+      return resolve(c2.toDataURL('image/png'));
+     }
+     const data=full,px=data.data;
      const white=i=>px[i]>242&&px[i+1]>242&&px[i+2]>242;
      // a borda precisa ser quase toda branca (foto de fundo branco de verdade)
      let border=0,borderWhite=0;

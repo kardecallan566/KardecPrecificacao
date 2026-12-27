@@ -314,3 +314,22 @@ html[data-event="newyear"] body{background:radial-gradient(90% 60% at 50% -10%,#
 .season-bokeh{position:absolute;inset:0;background-image:radial-gradient(circle 90px at 12% 78%,rgba(255,92,138,.16),transparent 70%),radial-gradient(circle 130px at 86% 22%,rgba(255,140,180,.13),transparent 70%),radial-gradient(circle 70px at 64% 88%,rgba(255,92,138,.12),transparent 70%);animation:aurora-move 16s ease-in-out infinite alternate}
 .season-layer::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 42%,transparent 58%,rgba(0,0,0,.42));pointer-events:none}
 @media(max-width:760px){.scene-bottom{height:190px}}
+
+/* Neve acumulada sobre os cards (Natal/Inverno) */
+html[data-event="christmas"] .product-card,html[data-event="winter"] .product-card,
+html[data-event="christmas"] .collection-card,html[data-event="winter"] .collection-card,
+html[data-event="christmas"] .channel-card,html[data-event="winter"] .channel-card{position:relative;overflow:visible}
+html[data-event="christmas"] .product-card::before,html[data-event="winter"] .product-card::before,
+html[data-event="christmas"] .collection-card::before,html[data-event="winter"] .collection-card::before,
+html[data-event="christmas"] .channel-card::before,html[data-event="winter"] .channel-card::before{
+ content:"";position:absolute;left:-4px;right:-4px;top:-11px;height:22px;z-index:5;pointer-events:none;
+ background:
+  radial-gradient(ellipse 34px 13px at 12% 78%,#fff 98%,transparent),
+  radial-gradient(ellipse 52px 16px at 38% 66%,#f4f9ff 98%,transparent),
+  radial-gradient(ellipse 44px 14px at 64% 74%,#fff 98%,transparent),
+  radial-gradient(ellipse 36px 12px at 88% 80%,#eef6ff 98%,transparent),
+  linear-gradient(#ffffff,#e8f2fd);
+ border-radius:50% 50% 46% 54%/100% 100% 0 0;
+ filter:drop-shadow(0 3px 4px rgba(160,200,240,.45));
+ animation:snow-cap-grow 9s ease-in-out infinite alternate}
+@keyframes snow-cap-grow{from{transform:scaleY(.72);opacity:.92}to{transform:scaleY(1.12);opacity:1}}

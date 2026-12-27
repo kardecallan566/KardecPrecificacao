@@ -352,3 +352,12 @@ html[data-event="christmas"] .hero,html[data-event="halloween"] .hero,html[data-
 .related-card b{font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .related-card span{color:var(--lime);font-weight:800;font-size:17px;margin-top:auto}
 @media(max-width:640px){.related-grid{grid-template-columns:repeat(2,1fr);gap:12px}.related-card{padding:10px;border-radius:16px}.related-card b{font-size:13px}}
+
+/* Lote 1: banner de campanha, selo novidade, info do produto */
+.promo-bar{position:relative;z-index:60;text-align:center;padding:12px 18px;background:linear-gradient(90deg,var(--pink),#ff8fab);color:#2b0a14;font-weight:800;font-size:15px}
+.promo-bar a{color:inherit;text-decoration:none}
+.new-pill{background:var(--pink);color:#fff}
+.detail-info{margin:22px 0;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.detail-info h2{font-size:18px;margin:0 0 10px}
+.detail-info ul{margin:0;padding-left:18px;display:grid;gap:7px;color:var(--muted);line-height:1.55}
+.detail-info b{color:var(--text)}

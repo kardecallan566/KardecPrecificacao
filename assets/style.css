@@ -361,3 +361,11 @@ html[data-event="christmas"] .hero,html[data-event="halloween"] .hero,html[data-
 .detail-info h2{font-size:18px;margin:0 0 10px}
 .detail-info ul{margin:0;padding-left:18px;display:grid;gap:7px;color:var(--muted);line-height:1.55}
 .detail-info b{color:var(--text)}
+
+/* Lote 2: avaliações */
+.reviews-score{color:var(--lime);font-size:20px}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.review-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;gap:10px}
+.review-stars{color:#ffc94d;letter-spacing:3px}
+.review-card p{margin:0;line-height:1.6}
+.review-card small{color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}

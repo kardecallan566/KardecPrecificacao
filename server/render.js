@@ -26,9 +26,12 @@ export function bodyText(s){
   if(lines.every(l=>/^\s*[-*]\s+/.test(l)))return `<ul>${lines.map(l=>`<li>${inline(l.replace(/^\s*[-*]\s+/,''))}</li>`).join('')}</ul>`;
   if(lines.every(l=>/^\s*\d+[.)]\s+/.test(l)))return `<ol>${lines.map(l=>`<li>${inline(l.replace(/^\s*\d+[.)]\s+/,''))}</li>`).join('')}</ol>`;
   if(lines.every(l=>/^\s*>\s?/.test(l)))return `<blockquote>${lines.map(l=>inline(l.replace(/^\s*>\s?/,''))).join('<br>')}</blockquote>`;
-  const heading=block.match(/^(#{2,4})\s+(.+)$/);
-  if(heading&&lines.length===1){const level=heading[1].length;return `<h${level}>${inline(heading[2])}</h${level}>`;}
-  return `<p>${lines.map(inline).join('<br>')}</p>`;
+  // títulos markdown viram h2/h3 mesmo colados no parágrafo
+  return lines.map(line=>{
+   const heading=line.trim().match(/^(#{2,4})\s+(.+)$/);
+   if(heading){const level=heading[1].length;return `<h${level}>${inline(heading[2])}</h${level}>`;}
+   return `<p>${inline(line)}</p>`;
+  }).join('');
  }).join('');
 }
 export const formatDateBR=value=>{

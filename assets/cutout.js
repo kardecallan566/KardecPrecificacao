@@ -13,16 +13,22 @@
      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
      const ctx=canvas.getContext('2d',{willReadFrequently:true});
      ctx.drawImage(img,0,0,w,h);
-     // corta faixas brancas de letterbox (topo/rodapé) sem tocar na foto
+     // faixas brancas (letterbox) viram transparentes, sem cortar a foto
      const full=ctx.getImageData(0,0,w,h),fp=full.data;
-     const rowWhite=y=>{let c=0;for(let x=0;x<w;x+=4){const i=(y*w+x)*4;if(fp[i]>242&&fp[i+1]>242&&fp[i+2]>242)c++;}return c/(w/4)>0.985;};
-     let top=0,bottom=h-1;
+     const isW=i=>fp[i]>242&&fp[i+1]>242&&fp[i+2]>242;
+     const rowWhite=y=>{let c=0;for(let x=0;x<w;x+=4)if(isW((y*w+x)*4))c++;return c/(w/4)>0.985;};
+     const colWhite=x=>{let c=0;for(let y=0;y<h;y+=4)if(isW((y*w+x)*4))c++;return c/(h/4)>0.985;};
+     let top=0,bottom=h-1,left=0,right=w-1;
      while(top<h*0.4&&rowWhite(top))top++;
      while(bottom>h*0.6&&rowWhite(bottom))bottom--;
-     if(top>h*0.03||bottom<h*0.97){
-      const ch=bottom-top+1,c2=document.createElement('canvas');c2.width=w;c2.height=ch;
-      c2.getContext('2d').drawImage(canvas,0,top,w,ch,0,0,w,ch);
-      return resolve(c2.toDataURL('image/png'));
+     while(left<w*0.4&&colWhite(left))left++;
+     while(right>w*0.6&&colWhite(right))right--;
+     if(top>2||bottom<h-3||left>2||right<w-3){
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+       if(y<top||y>bottom||x<left||x>right)fp[(y*w+x)*4+3]=0;
+      }
+      ctx.putImageData(full,0,0);
+      return resolve(canvas.toDataURL('image/png'));
      }
      const data=full,px=data.data;
      const white=i=>px[i]>242&&px[i+1]>242&&px[i+2]>242;

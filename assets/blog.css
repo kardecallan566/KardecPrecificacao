@@ -98,3 +98,17 @@
 .calc-note{grid-column:1/-1;font-size:13px}
 
 #g-desc{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--text);padding:16px;font:inherit;line-height:1.6;margin:10px 0 14px;box-sizing:border-box}
+
+/* Neve acumulada sobre os cards do blog (Natal/Inverno) */
+html[data-event="christmas"] .editorial-card,html[data-event="winter"] .editorial-card{position:relative;overflow:visible}
+html[data-event="christmas"] .editorial-card::before,html[data-event="winter"] .editorial-card::before{
+ content:"";position:absolute;left:-4px;right:-4px;top:-11px;height:22px;z-index:5;pointer-events:none;
+ background:
+  radial-gradient(ellipse 34px 13px at 12% 78%,#fff 98%,transparent),
+  radial-gradient(ellipse 52px 16px at 38% 66%,#f4f9ff 98%,transparent),
+  radial-gradient(ellipse 44px 14px at 64% 74%,#fff 98%,transparent),
+  radial-gradient(ellipse 36px 12px at 88% 80%,#eef6ff 98%,transparent),
+  linear-gradient(#ffffff,#e8f2fd);
+ border-radius:50% 50% 46% 54%/100% 100% 0 0;
+ filter:drop-shadow(0 3px 4px rgba(160,200,240,.45));
+ animation:snow-cap-grow 9s ease-in-out infinite alternate}

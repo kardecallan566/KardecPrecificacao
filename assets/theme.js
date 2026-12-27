@@ -95,6 +95,7 @@ function heartsCanvas(host){
   requestAnimationFrame(frame);
  })(0);
 }
+function art(host,name){const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/season-'+name+'.css';document.head.appendChild(link);host.appendChild(el('season-art'));}
 function season(){
  const host=document.querySelector('#seasonLayer');if(!host)return;
  const event=document.documentElement.dataset.event;
@@ -103,25 +104,19 @@ function season(){
  host.appendChild(el('season-glow'));
  if(event==='christmas'||event==='winter'){
   if(event==='christmas'){
-   const link=document.createElement('link');link.rel='stylesheet';link.href='/assets/season-natal.css';document.head.appendChild(link);
-   host.appendChild(el('season-art'));
+   art(host,'natal');
   }
   host.appendChild(el('season-stars'));
   snowCanvas(host);
  }else if(event==='halloween'){
-  host.appendChild(el('season-stars dim'));
-  host.appendChild(el('season-moon small'));
-  host.appendChild(el('scene-bottom',SCENE.halloween));
+  art(host,'halloween');
   host.appendChild(el('season-fog'));
   host.appendChild(el('season-fog fog2'));
  }else if(event==='valentine'||event==='mothers'||event==='women'){
-  host.appendChild(el('season-bokeh'));
-  host.appendChild(el('season-heart-big h1',SVG.heart));
-  host.appendChild(el('season-heart-big h2',SVG.heart));
+  art(host,'namorados');
   heartsCanvas(host);
  }else if(event==='newyear'){
-  host.appendChild(el('season-stars'));
-  host.appendChild(el('scene-bottom skyline2',SCENE.anoNovo));
+  art(host,'anonovo');
   fireworks(host);
  }else{
   const symbols={easter:'🌷',june:'🎊',carnival:'🎭',fathers:'⚙️',children:'🎈',pride:'🌈',spring:'🌸',blackfriday:'⚡',birthday:'🎂',gamer:'🎮',anime:'🌸',maker:'⚙️'};

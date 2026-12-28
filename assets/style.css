@@ -369,3 +369,9 @@ html[data-event="christmas"] .hero,html[data-event="halloween"] .hero,html[data-
 .review-stars{color:#ffc94d;letter-spacing:3px}
 .review-card p{margin:0;line-height:1.6}
 .review-card small{color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+
+/* Desktop: sem grade no fundo, topo colado */
+.hero-grid{display:none}
+.promo{position:sticky;top:0;z-index:61}
+.top{top:37px}
+@media(max-width:640px){.top{top:0}.promo{position:static}}

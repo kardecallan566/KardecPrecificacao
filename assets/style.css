@@ -386,3 +386,10 @@ html,body{overflow-x:clip}
 /* Menu acima do conteúdo ao rolar */
 body>.top{z-index:60}
 body>.promo{z-index:61}
+
+/* Sticky de verdade: vence a regra genérica de filhos do body */
+body>.promo{position:sticky;top:0;z-index:61;margin-top:0}
+body>.top{position:sticky;top:37px;z-index:60}
+.skip-link{position:fixed}
+.season-layer{position:fixed}
+@media(max-width:640px){body>.promo{position:static}body>.top{top:0}}

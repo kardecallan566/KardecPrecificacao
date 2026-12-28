@@ -161,4 +161,76 @@ Seu nick, uma frase ou um símbolo em 3D na parede atrás do setup — fundo per
 
 Tudo isso sai da nossa impressora direto pra sua mesa. Passa no catálogo e monta o seu.`,
  },
+ {
+  slug:'presente-geek-impresso-em-3d-ideias',
+  cover:'https://cf.shopee.com.br/file/br-11134207-820lb-mox722xmvhfpc0',
+  title:'Presente geek impresso em 3D: ideias que fogem do óbvio',
+  excerpt:'Miniatura, decoração de setup e peça personalizada: como escolher um presente geek que a pessoa realmente vai exibir.',
+  tags:['presente','geek'],
+  body:`Presentear quem ama cultura geek é fácil de errar no óbvio. Peça impressa em 3D resolve porque é específica: combina com o gosto da pessoa, não com a prateleira da loja.
+## Para quem joga
+- Suporte de headset e de celular deixam a mesa organizada e viram parte do setup
+- Miniatura do personagem ou universo favorito vai direto pra prateleira
+## Para quem coleciona
+- Peças decorativas com acabamento limpo combinam com coleção de figuras
+- Troféus e placas temáticas funcionam bem em aniversário e formatura
+## Para surpreender
+- Encomenda personalizada com nome, data ou referência da pessoa
+- Caixa coração e placa decorativa pra presente romântico sem cair no clichê
+Na dúvida, escolha pelo universo que a pessoa mais curte — o presente certo é o que ela mostra pros outros.`,
+ },
+ {
+  slug:'decoracao-setup-gamer-pecas-3d',
+  cover:'https://cf.shopee.com.br/file/br-11134207-820m2-mqhuhzqf7pj4f2',
+  title:'Decoração de setup gamer com peças 3D: por onde começar',
+  excerpt:'Suporte de headset, organização de cabos e detalhes que deixam o setup com cara de setup — sem gastar uma fortuna.',
+  tags:['setup','gamer','decoração'],
+  body:`Setup bonito não é só RGB: é mesa limpa, tudo no lugar e alguns detalhes com personalidade. Peças impressas em 3D entram exatamente aí.
+## Organização primeiro
+- Suporte de headset libera espaço e protege o fone
+- Suporte de celular deixa notificação e chamada sempre à vista
+- Organizadores de mesa somem com a bagunça de cabos e miudezas
+## Personalidade depois
+- Miniatura ou figura do seu jogo favorito ao lado do monitor
+- Placa decorativa com frase ou símbolo do seu universo
+- Vaso ou jardim mini pra quebrar o excesso de tela
+## Regra de ouro
+Comece pelo que você usa todo dia. Decoração que também é útil nunca vira tralha no setup.`,
+ },
+ {
+  slug:'miniatura-colecionavel-impressa-em-3d-guia',
+  cover:'https://cf.shopee.com.br/file/br-11134207-820l5-mpsvy9khn30je2',
+  title:'Miniatura colecionável impressa em 3D: guia pra escolher a sua',
+  excerpt:'Tamanho, material, acabamento e onde expor: o que olhar antes de comprar sua próxima miniatura colecionável.',
+  tags:['miniatura','coleção'],
+  body:`Miniatura colecionável é o tipo de peça que muda a prateleira inteira. Antes de escolher, vale olhar quatro coisas.
+## Tamanho e proporção
+- Confira as medidas na descrição e compare com o espaço da prateleira
+- Coleções ficam melhores com peças em escala parecida
+## Material e acabamento
+- PLA entrega detalhe fino e acabamento bonito pra exposição interna
+- Linhas de camada discretas fazem parte do processo e somem à distância normal de olhar
+## Onde expor
+- Longe de sol direto, pra cor não desbotar
+- Base firme ou redoma pra peças delicadas
+## Começando a coleção
+Escolha um tema — personagem, universo ou estilo — e cresça a partir dele. Coleção com tema conta uma história.`,
+ },
+ {
+  slug:'organizacao-mesa-home-office-pecas-3d',
+  cover:'https://cf.shopee.com.br/file/br-11134207-820le-mnyetm0lqy2peb',
+  title:'Organização de mesa e home office com peças impressas em 3D',
+  excerpt:'Suportes, organizadores e utilidades impressas em 3D que deixam a mesa de trabalho limpa e funcional.',
+  tags:['organização','home office'],
+  body:`Mesa bagunçada cobra caro em concentração. Peças utilitárias impressas em 3D resolvem os pontos que mais incomodam no dia a dia.
+## O que mais ajuda
+- Suporte de celular pra reunião e notificação sem pegar o aparelho toda hora
+- Suporte de headset pra call sem fone jogado na mesa
+- Organizadores pra cabo, caneta e miudeza que sempre some
+## Cozinha e banheiro também
+- Escorredor e organizador impresso em 3D aguenta o uso diário em PETG
+- Presilhas e fechos resolvem pacote aberto sem gambiarra
+## Como escolher
+Meça o espaço antes, prefira peça com função clara e, se não existir do seu jeito, encomenda personalizada resolve.`,
+ },
 ];

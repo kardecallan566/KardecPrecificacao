@@ -39,3 +39,9 @@
 .related-card h3{margin:0 0 8px;font-size:17px}
 .related-card b{color:var(--lime)}
 @media(max-width:900px){.detail-grid{grid-template-columns:1fr}.detail-gallery{position:static}}
+
+/* Zoom na foto do produto */
+.detail-image.zoomable{overflow:hidden;cursor:zoom-in}
+.detail-image.zoomable img{transition:transform .25s ease}
+.detail-image.zoomable.zooming img{transform:scale(2)}
+@media(hover:none){.detail-image.zoomable.zooming{cursor:zoom-out}}

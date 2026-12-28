@@ -1,1 +1,5 @@
 document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;const gallery=b.closest('.detail-gallery'),main=gallery?.querySelector('.detail-image img');if(!main)return;const img=b.querySelector('img');if(img){main.src=img.src;main.alt=img.alt;}gallery.querySelectorAll('[data-photo]').forEach(x=>x.classList.toggle('active',x===b));});
+document.addEventListener('pointermove',e=>{const box=e.target.closest('.detail-image.zoomable');if(!box)return;const img=box.querySelector('img');if(!img)return;const r=box.getBoundingClientRect();img.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;});
+document.addEventListener('pointerenter',e=>{const box=e.target.closest?.('.detail-image.zoomable');if(box)box.classList.add('zooming')},true);
+document.addEventListener('pointerleave',e=>{const box=e.target.closest?.('.detail-image.zoomable');if(box)box.classList.remove('zooming')},true);
+document.addEventListener('click',e=>{const box=e.target.closest('.detail-image.zoomable');if(box&&matchMedia('(hover:none)').matches)box.classList.toggle('zooming')});

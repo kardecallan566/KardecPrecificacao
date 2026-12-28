@@ -382,3 +382,7 @@ html[data-event="christmas"] .hero,html[data-event="halloween"] .hero,html[data-
 
 /* Sticky do topo: overflow hidden quebrava a colagem */
 html,body{overflow-x:clip}
+
+/* Menu acima do conteúdo ao rolar */
+body>.top{z-index:60}
+body>.promo{z-index:61}

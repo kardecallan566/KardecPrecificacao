@@ -5,11 +5,12 @@
  const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)&&v>0?v:0;};
  function fees(market,price){
   if(market==='shopee'){
-   const fixed=price<100?16:price<200?20:26;
-   return{percent:20,fixed,total:price*0.20+fixed,label:'20% + taxa fixa por faixa'};
+   const percent=price<80?20:14;
+   const fixed=price<9?price/2:price<80?4.50:price<100?16:price<200?20:26;
+   return{percent,fixed,total:price*percent/100+fixed,label:percent+'% + taxa fixa por faixa (tabela out/2026)'};
   }
-  const fixed=price<79?6:0;
-  return{percent:16,fixed,total:price*0.16+fixed,label:'16%'+(fixed?' + R$ 6,00 (abaixo de R$ 79)':'')};
+  const fixed=price<79?6.50:0;
+  return{percent:14,fixed,total:price*0.14+fixed,label:'14% clássico (teto por categoria)'+(fixed?' + ~R$ 6,50 tarifa por unidade (abaixo de R$ 79, varia por peso)':'')};
  }
  function solve(market,cost,marginPct){
   // preço tal que: preço - taxas - custo = margem% do preço

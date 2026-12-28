@@ -8,7 +8,7 @@ const lastmod=value=>{
 };
 export async function onRequestGet({env,request}){
  const origin=siteOrigin(env,request);
- const urls=[{path:'/'},{path:'/blog/'}];
+ const urls=[{path:'/'},{path:'/blog/'},{path:'/faq'},{path:'/calculadora'},{path:'/gerador-anuncio'}];
  if(getDb(env)){
   const [products,posts,categories]=await Promise.all([
    getDb(env).prepare("SELECT slug,updated_at FROM products WHERE status='published' ORDER BY updated_at DESC LIMIT 5000").all(),

@@ -88,3 +88,9 @@ td small{color:#77839b}
 .ana-cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 @media(max-width:760px){.ana-cols{grid-template-columns:1fr}}
 .stat small{display:block;color:var(--muted,#9aa4b5);font-size:12px;margin-top:4px}
+
+/* Modelos prontos de banner */
+.promo-presets{margin:0 0 18px}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.preset-btn{border:1px solid var(--line,#2a3242);background:var(--surface,#151b28);color:inherit;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:650}
+.preset-btn:hover{border-color:#b8e64b;color:#b8e64b}

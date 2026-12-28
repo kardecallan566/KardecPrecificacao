@@ -379,3 +379,6 @@ html[data-event="christmas"] .hero,html[data-event="halloween"] .hero,html[data-
 /* Topo sem vão entre faixa e menu */
 .promo{height:37px;box-sizing:border-box;align-items:center;padding:0 16px;margin:0}
 .top{top:37px;margin-top:0}
+
+/* Sticky do topo: overflow hidden quebrava a colagem */
+html,body{overflow-x:clip}

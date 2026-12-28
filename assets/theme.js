@@ -118,9 +118,9 @@ function season(){
  }else if(event==='newyear'){
   art(host,'anonovo');
   fireworks(host);
- }else if({carnival:'carnaval',easter:'pascoa',june:'junina',blackfriday:'blackfriday'}[event]){
-  art(host,{carnival:'carnaval',easter:'pascoa',june:'junina',blackfriday:'blackfriday'}[event]);
-  const symbols={easter:'🌷',june:'🎊',carnival:'🎭',blackfriday:'⚡'};
+ }else if({carnival:'carnaval',easter:'pascoa',june:'junina',blackfriday:'blackfriday',gamer:'gamer',anime:'anime'}[event]){
+  art(host,{carnival:'carnaval',easter:'pascoa',june:'junina',blackfriday:'blackfriday',gamer:'gamer',anime:'anime'}[event]);
+  const symbols={easter:'🌷',june:'🎊',carnival:'🎭',blackfriday:'⚡',gamer:'🎮',anime:'🌸'};
   for(let i=0;i<36;i++){const sp=el('season-particle',symbols[event]||'✦');sp.style.left=Math.random()*100+'vw';sp.style.fontSize=(16+Math.random()*24)+'px';sp.style.animationDuration=(8+Math.random()*10)+'s';sp.style.animationDelay=(-Math.random()*14)+'s';host.appendChild(sp);}
  }else{
   const symbols={easter:'🌷',june:'🎊',carnival:'🎭',fathers:'⚙️',children:'🎈',pride:'🌈',spring:'🌸',blackfriday:'⚡',birthday:'🎂',gamer:'🎮',anime:'🌸',maker:'⚙️'};
